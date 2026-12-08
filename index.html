@@ -1737,7 +1737,6 @@
       <div class="fn-item" onclick="go('chat')"><div class="fn-icon home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c4.6 0 8 3 8 6.8S16.6 17.6 12 17.6c-.9 0-1.7-.1-2.5-.3L5.5 19.5l1-3.4C5 15 4 13 4 10.800 4 7 7.400 4 12 4Z"/><path d="M9 10.500c.8 1.400 1.800 2 3 2s2.200-.6 3-2"/></svg><span id="chatDot" class="dot-badge hidden"></span></div><div class="fn-label">传讯</div></div>
       <div class="fn-item" onclick="go('mailbox')"><div class="fn-icon home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="m4 7.500 8 6 8-6"/></svg><span id="inboxLetterDot" class="dot-badge hidden"></span><span id="letterDot" class="dot-badge hidden"></span></div><div class="fn-label">信箱</div></div>
       <div class="fn-item" onclick="go('moments')"><div class="fn-icon home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="9.500" r="1.500"/><path d="m4 17 5-4.500 3.500 3 2.500-2.500 5 4.500"/></svg><span id="momentsDot" class="dot-badge hidden"></span></div><div class="fn-label">朋友圈</div></div>
-      <div class="fn-item" onclick="go('mall')"><div class="fn-icon home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-4.5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 13h6"/><path d="M10 21V13h4v8"/></svg></div><div class="fn-label">商场</div></div>
       <div class="fn-item" onclick="go('pet')"><div class="fn-icon home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="10" r="1.8"/><circle cx="12" cy="7.5" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><path d="M12 12.5c-3 0-5 2.4-5 4.6 0 1.5 1.2 2.4 2.7 2.4 1 0 1.6-.4 2.3-.4s1.3.4 2.3.4c1.5 0 2.7-.9 2.7-2.4 0-2.2-2-4.6-5-4.6Z"/></svg><span id="petDot" class="dot-badge hidden"></span></div><div class="fn-label">宠物</div></div>
     </div>
     </div><!-- /homePage1 -->
@@ -1769,23 +1768,18 @@
           <div class="h2-sqhead"><span class="h2-hi home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="m12 12.3.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 14.4l2-.3.9-1.8Z"/></svg></span><b class="h2-en">Daily</b><span class="h2-ddots" id="dailyDots"><i class="on"></i><i></i></span></div>
           <div class="h2-dview" id="dailyView"><div class="h2-dtrack" id="dailyTrack">
             <div class="h2-dpage h2-daily-grid">
+              <div class="h2-d" onclick="go('period')"><span class="home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c3 3.6 5.5 6.5 5.5 9.5a5.5 5.5 0 0 1-11 0C6.5 10.5 9 7.6 12 4Z"/></svg></span><em>月经</em></div>
               <div class="h2-d" onclick="go('ledger')"><span class="home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg></span><em>记账</em></div>
               <div class="h2-d" onclick="go('favs')"><span class="home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7L12 4Z"/></svg></span><em>收藏</em></div>
-              <div class="h2-d" onclick="go('diary')"><span class="home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4Z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 8h5"/></svg></span><em>日记</em></div>
               <div class="h2-d" onclick="openGameMenu()"><span class="home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="4"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/></svg></span><em>娱乐</em></div>
             </div>
             <div class="h2-dpage h2-daily-grid">
-              <div class="h2-d" onclick="go('period')"><span class="home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c3 3.6 5.5 6.5 5.5 9.5a5.5 5.5 0 0 1-11 0C6.5 10.5 9 7.6 12 4Z"/></svg></span><em>月经</em></div>
               <div class="h2-d" onclick="go('anniv')"><span class="home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span><em>纪念日</em></div>
             </div>
           </div></div>
         </div>
       </div>
 <div class="h2-cols">
-        <div class="h2-card h2-mini" onclick="go('lifephotos')">
-          <span class="h2-mi home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500A1.500 1.500 0 0 1 5.500 7H8l1.200-2h5.600L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500v-9Z"/><circle cx="12" cy="13" r="3.500"/></svg></span>
-          <div class="h2-txt"><b>生活照片</b><small>记录日常</small></div><span class="h2-arrow">›</span>
-        </div>
         <div class="h2-card h2-mini" onclick="go('cards')">
           <span class="h2-mi home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="4.500" width="15" height="15" rx="2.500"/><path d="M9 4.500V3M15 4.500V3M9 19.500V21M15 19.500V21M9.500 10.500h5M9.500 14h3"/></svg></span>
           <div class="h2-txt"><b>字卡</b><small>一些小语句</small></div><span class="h2-arrow">›</span>
@@ -2953,6 +2947,7 @@ function normalizeLoadedSettings(){
    ============================================================ */
 const VIEW_TITLES = { home:'EVAN', chat:'传讯', cards:'字卡', ledger:'记账', period:'月经', favs:'收藏', anniv:'纪念日', settings:'设置', diary:'日记', beautify:'美化', moments:'朋友圈', mailbox:'信箱', calls:'通话', pet:'宠物', moyu:'摸鱼小记', mall:'商场' };
 function go(name){
+  if(name==='mall' || name==='diary' || name==='lifephotos') name = 'home';
   if(name==='beautify') name = 'settings'; // 美化已并入设置
   // 来信 / 写信 / 记录 都并入「信箱」
   if(name==='inboxLetters' || name==='letters' || name==='letterRecords'){
@@ -3330,6 +3325,49 @@ function renderLifePhotos(){
       ).join('') + moreBtn
     : '<div class="empty-note">还没有照片，点下面加一张吧</div>';
 }
+async function imgSniffHeic(file){
+  try{
+    const b = new Uint8Array(await file.slice(0,16).arrayBuffer());
+    const s = String.fromCharCode.apply(null, Array.from(b.slice(4,12)));
+    return /^ftyp(heic|heix|hevc|hevx|mif1|msf1|heim|heis)/.test(s);
+  }catch(e){ return false; }
+}
+function imgDecode(blob){
+  return new Promise(res=>{
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = ()=>res({ img:img, url:url });
+    img.onerror = ()=>{ URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+async function fileToJpegDataUrl(file, maxEdge, quality){
+  let dec = await imgDecode(file);
+  if(!dec && ((await imgSniffHeic(file)) || /hei[cf]/i.test((file.type||'')+(file.name||'')))){
+    try{
+      await ebookLoadScript(['https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js','https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js']);
+      if(typeof heic2any==='function'){
+        let out = await heic2any({ blob:file, toType:'image/jpeg', quality:0.9 });
+        if(Array.isArray(out)) out = out[0];
+        dec = await imgDecode(out);
+      }
+    }catch(e){}
+  }
+  if(!dec) return null;
+  const img = dec.img;
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  const k = Math.min(1, maxEdge / Math.max(w0, h0));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w0*k));
+  c.height = Math.max(1, Math.round(h0*k));
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(dec.url);
+  try{ return c.toDataURL('image/jpeg', quality || 0.85); }catch(e){ return null; }
+}
+const IMG_FAIL_TIP = '这张图片读不出来（可能是手机相册的 HEIC 格式，或文件损坏）。可以先在相册里另存为 JPG，或截图后再发～';
 // ==================== 图片压缩函数 ====================
 async function compressImage(dataUrl, maxWidth = 800) {
   return new Promise((resolve) => {
@@ -4635,20 +4673,18 @@ async function sendUserMessage(){
   try{ handleIncomingForBot(text || '[表情]'); }catch(e){ console.error('handleIncoming', e); }
   try{ maybeBotFavoriteMessage(msg); }catch(e){}
 }
-function onChatImageFile(e){
-  const f = e.target.files[0]; if(!f) return;
-  const reader = new FileReader();
-  reader.onload = async ()=>{
-    const compressed = await compressImage(reader.result, 900);
-    const msg = {id:uid(), from:'user', type:'image', content:compressed, time:Date.now(), read:false};
-    if(quoteTarget){ msg.quoteOf = quoteTarget; clearQuoteTarget(); }
-    chatMessages.push(msg);
-    await recPut('chatMessages', msg);
-    renderChat();
-    handleIncomingForBot('[图片]');
-  };
-  reader.readAsDataURL(f);
+async function onChatImageFile(e){
+  const f = e.target.files[0];
   e.target.value = '';
+  if(!f) return;
+  const compressed = await fileToJpegDataUrl(f, 1280, 0.85);
+  if(!compressed){ alert(IMG_FAIL_TIP); return; }
+  const msg = {id:uid(), from:'user', type:'image', content:compressed, time:Date.now(), read:false};
+  if(quoteTarget){ msg.quoteOf = quoteTarget; clearQuoteTarget(); }
+  chatMessages.push(msg);
+  await recPut('chatMessages', msg);
+  renderChat();
+  handleIncomingForBot('[图片]');
 }
 
 /* 已读不回开启后，每条消息都用抛硬币的方式随机决定这次回不回：30% 概率不回 */
@@ -5050,16 +5086,11 @@ let _proMsgBusy = false;
 function savePendingProBurst(o){ try{ sSet('pending-pro-burst', o); }catch(e){} }
 function clearPendingProBurst(){ try{ sSet('pending-pro-burst', {active:false}); }catch(e){} }
 function sendProactiveMessage(){
-  // 使用一次抽签分配互斥行为，确保各项概率为实际目标概率
-  const roll = Math.random();
-  if(roll < 0.13){
-    // 邀请没发成（例如正在一起做别的）时，回退为普通主动消息
-    if(!maybeBotInviteTogether()) runProactiveBurst();
-    return;
-  }
-  if(roll < 0.18){ cookRaid().then(ok=>{ if(!ok) runProactiveBurst(); }).catch(()=>{}); return; }
-  if(roll < 0.23){ cookTreat().catch(()=>{}); return; }
-  if(roll < 0.28){ sendBotCheckin(); return; }
+  // 偶尔改成主动邀请一起听/学/睡/看，而不是普通消息；邀请没发成（比如正在一起做别的）就照常发消息
+  if(Math.random() < 0.15 && maybeBotInviteTogether()) return;
+  if(Math.random() < 0.08){ cookRaid().then(ok=>{ if(!ok) runProactiveBurst(); }).catch(()=>{}); return; }
+  if(Math.random() < 0.06){ cookTreat().catch(()=>{}); return; }
+  if(Math.random() < 0.06){ sendBotCheckin(); return; }
   runProactiveBurst();
 }
 /* 💌 按钮：手动让 TA 主动来一次，走的是同一套逻辑 */
@@ -6621,6 +6652,7 @@ function renderPeriod(){
    ============================================================ */
 function openMomentComposer(){
   momentDraftMedia = null;
+  momentDraftPhotos = [];
   momentDraftStickers = [];
   openOverlay(`
     <div class="drawer-head"><h3>发一条朋友圈</h3><span class="close-x" onclick="closeOverlay()">✕</span></div>
@@ -6631,9 +6663,9 @@ function openMomentComposer(){
       <span id="momentStickerPreview" style="font-size:25px;line-height:1.2;"></span><span style="font-size:11px;color:var(--ink-soft);">最多选择 3 个</span>
     </div>
     <div id="momentStickerPicker_post" class="moment-sticker-picker hidden"></div>
-    <input type="file" id="momentMediaInput" accept="image/*,video/*" class="hidden" onchange="onMomentMedia(event)">
+    <input type="file" id="momentMediaInput" accept="image/*,video/*" multiple class="hidden" onchange="onMomentMedia(event)">
     <div class="btn-row">
-      <div class="btn outline" onclick="document.getElementById('momentMediaInput').click()">📎 配图 / 视频</div>
+      <div class="btn outline" onclick="document.getElementById('momentMediaInput').click()">📎 配图（最多 6 张）/ 视频</div>
       <div class="btn" onclick="postMoment()">发布</div>
     </div>
   `);
@@ -6687,37 +6719,54 @@ function clearMomentCommentSticker(id){
   if(panel){ panel.classList.add('hidden'); panel.innerHTML=''; }
 }
 
-function onMomentMedia(e){
-  const f = e.target.files[0]; if(!f) return;
-  const isVideo = f.type.startsWith('video/');
-  if(isVideo && f.size > 30*1024*1024){ alert('视频有点大（超过 30MB），会把本地存储撑满。换个短一点或压缩过的吧～'); e.target.value=''; return; }
-  const reader = new FileReader();
-  reader.onload = async ()=>{
-    const src = isVideo ? reader.result : await compressImage(reader.result, 1000);
-    momentDraftMedia = { type: isVideo?'video':'image', src };
-    const prev = document.getElementById('momentMediaPreview');
-    if(!prev) return;
-    const inner = isVideo
-      ? `<video src="${momentDraftMedia.src}" style="width:100%;border-radius:4px;" controls></video>`
-      : `<img loading="lazy" decoding="async" src="${momentDraftMedia.src}" style="width:100%;border-radius:4px;">`;
-    prev.innerHTML = `<div style="position:relative;margin-top:8px;">${inner}
-       <span class="del" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.5);color:#fff;border-radius:50%;padding:2px 7px;" onclick="clearMomentMedia()">✕</span></div>`;
-  };
-  reader.readAsDataURL(f);
+let momentDraftPhotos = [];
+function renderMomentPreview(){
+  const prev = document.getElementById('momentMediaPreview');
+  if(!prev) return;
+  if(momentDraftMedia && momentDraftMedia.type==='video'){
+    prev.innerHTML = `<div style="position:relative;margin-top:8px;"><video src="${momentDraftMedia.src}" style="width:100%;border-radius:4px;" controls></video><span class="del" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.5);color:#fff;border-radius:50%;padding:2px 7px;" onclick="clearMomentMedia()">✕</span></div>`;
+    return;
+  }
+  if(!momentDraftPhotos.length){ prev.innerHTML = ''; return; }
+  prev.innerHTML = `<div class="moment-grid" style="margin-top:8px;grid-template-columns:repeat(3,1fr);">${momentDraftPhotos.map((s,i)=>`<div style="position:relative;"><img src="${s}"><span class="del" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.5);color:#fff;border-radius:50%;padding:1px 6px;font-size:12px;" onclick="removeMomentPhoto(${i})">✕</span></div>`).join('')}</div><div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">${momentDraftPhotos.length} / 6 张</div>`;
+}
+function removeMomentPhoto(i){ momentDraftPhotos.splice(i,1); renderMomentPreview(); }
+async function onMomentMedia(e){
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if(!files.length) return;
+  if(files[0].type.startsWith('video/')){
+    const f = files[0];
+    if(f.size > 30*1024*1024){ alert('视频有点大（超过 30MB），会把本地存储撑满。换个短一点或压缩过的吧～'); return; }
+    const reader = new FileReader();
+    reader.onload = ()=>{ momentDraftPhotos = []; momentDraftMedia = { type:'video', src:reader.result }; renderMomentPreview(); };
+    reader.readAsDataURL(f);
+    return;
+  }
+  momentDraftMedia = null;
+  let failed = 0;
+  for(const f of files){
+    if(momentDraftPhotos.length >= 6){ alert('一次最多发 6 张图～'); break; }
+    const src = await fileToJpegDataUrl(f, 1280, 0.85);
+    if(src) momentDraftPhotos.push(src); else failed++;
+    renderMomentPreview();
+  }
+  if(failed) alert(failed+' 张图片没能读出来。'+IMG_FAIL_TIP);
 }
 function clearMomentMedia(){
   momentDraftMedia = null;
-  const prev = document.getElementById('momentMediaPreview');
-  if(prev) prev.innerHTML = '';
+  renderMomentPreview();
 }
 async function postMoment(){
   const textEl = document.getElementById('momentText');
   const text = textEl ? textEl.value.trim() : '';
   const media = momentDraftMedia;
-  if(!text && !media && !momentDraftStickers.length){ alert('写点什么、配张图/视频或选择表情包吧'); return; }
+  const photos = momentDraftPhotos.slice(0,6);
+  if(!text && !media && !photos.length && !momentDraftStickers.length){ alert('写点什么、配张图/视频或选择表情包吧'); return; }
   const post = {
     id:uid(), authorType:'user', text, time:Date.now(),
-    photo: media && media.type==='image' ? media.src : null,
+    photo: photos[0] || null,
+    photos: photos.length>1 ? photos : undefined,
     video: media && media.type==='video' ? media.src : null,
     stickers: momentDraftStickers.slice(0,3),
     liked:false, comment:null, commented:false, likedByUser:false, comments:[]
@@ -6725,6 +6774,7 @@ async function postMoment(){
   momentsPosts.unshift(post);
   await recPut('momentsPosts', post);
   momentDraftMedia = null;
+  momentDraftPhotos = [];
   momentDraftStickers = [];
   closeOverlay();
   renderMoments();
@@ -6889,6 +6939,14 @@ async function addMomentComment(id){
   }
 }
 
+async function deleteMoment(id){
+  if(!confirm('确定删除这条朋友圈吗？删除后无法恢复。')) return;
+  momentsPosts = momentsPosts.filter(p=>p.id!==id);
+  try{ await recDelete('momentsPosts', id); }catch(e){}
+  momentEvents = momentEvents.filter(e=>e.postId!==id);
+  try{ await sSet('moment-events', momentEvents); }catch(e){}
+  renderMoments();
+}
 function renderMoments(){
   const wrap = document.getElementById('momentsList');
   if(!wrap) return;
@@ -6921,10 +6979,10 @@ function renderMoments(){
         <div class="moment-name">${escapeHtml(name)}</div>
         ${p.text?`<div class="moment-text">${escapeHtml(p.text)}</div>`:''}
         ${(Array.isArray(p.stickers)&&p.stickers.length)?`<div class="moment-sticker-display" style="flex-wrap:wrap;gap:5px;">${p.stickers.map(v=>momentStickerHtml(v,64)).join('')}</div>`:(p.sticker?`<div class="moment-sticker-display">${momentStickerHtml(p.sticker,64)}</div>`:'')}
-        ${p.photo?`<img loading="lazy" decoding="async" class="moment-photo" src="${escapeHtml(p.photo)}">`:''}
+        ${(Array.isArray(p.photos)&&p.photos.length>1)?`<div class="moment-grid" style="grid-template-columns:repeat(${(p.photos.length===2||p.photos.length===4)?2:3},1fr)">${p.photos.map(sr=>`<img loading="lazy" decoding="async" src="${escapeHtml(sr)}">`).join('')}</div>`:(p.photo?`<img loading="lazy" decoding="async" class="moment-photo" src="${escapeHtml(p.photo)}">`:'')}
         ${p.video?`<video class="moment-photo" src="${escapeHtml(p.video)}" controls></video>`:''}
         <div class="moment-meta">${new Date(p.time).toLocaleString('zh-CN')}</div>
-        <div class="moment-actions">${likeBtn}</div>
+        <div class="moment-actions">${likeBtn}<span class="moment-del" onclick="deleteMoment('${p.id}')">🗑 删除</span></div>
         ${likersLine}
         ${autoInteractions}
         ${thread}
@@ -8791,7 +8849,7 @@ function maybeBotFavoriteSong(song){
   const key = String(song.id || song.name);
   if(_vinylFavTriedKey === key) return; // 本曲已抽过
   _vinylFavTriedKey = key;
-  if(Math.random() > 0.15) return;
+  if(Math.random() > 0.06) return;
   if(companionFavorites.some(function(f){ return f.type === 'song' && String(f.songId || f.name) === key; })) return;
   addCompanionFavorite({ type:'song', songId:String(song.id || ''), name:song.name, artist:song.artist || '', pic:song.pic || '', note: FAV_SONG_NOTES[Math.floor(Math.random()*FAV_SONG_NOTES.length)], at: Date.now() });
 }
@@ -12223,33 +12281,14 @@ function cookResolvePending(){
   chatMessages.filter(m=>m.type==='dish' && m.from==='user' && !m.review && m.scheduledReplyAt && m.scheduledReplyAt<=now).forEach(m=>{ cookResolve(m.id); });
 }
 const COOK_TREAT_NOTES = [
-  [
-    '做好了，趁热吃。',
-    '今天试着做了这个。味道应该不错。',
-    '刚出锅。你尝尝。',
-    '做好了。今天的时间刚好，趁热尝尝。',
-    '特意给你留了一份。看看合不合你的口味。',
-    '今天难得有些空闲，便想着做点东西给你。',
-    '我尝过了，味道不错。剩下的时间，交给你来评价。',
-    '小羽，过来尝尝。希望今天这道菜能合你的心意。'
-  ],
-  [
-    '火候稍微过了一点。你要是不介意，尝尝看。',
-    '小羽尝尝我的手艺。今天应该不会让你失望。',
-    '和预想的稍有出入，不过味道应该还不错。',
-    '卖相差了些，倒不影响味道。要不要替我尝尝？'
-  ],
-  [
-    '……这次没做好。不过还是想让你看看。',
-    '看来今天的发挥不够理想。抱歉，让你久等了。',
-    '这次是我判断失误了。放心，我会重新准备。',
-    '看来还需要再练习一下。下次再把满意的成果带给你。'
-  ]
+  ['做好了，趁热吃。','今天试着做了这个。味道应该不错。','刚出锅。你尝尝。'],
+  ['火候稍微过了一点。你要是不介意，尝尝看。','有点焦。不过我觉得，还能入口。'],
+  ['……这次没做好。不过还是想让你看看。','做砸了。你不吃也没关系，我下次再试。']
 ];
 async function cookTreat(){
   const d0 = cookPick(COOK_DISHES);
   const r = Math.random();
-  const q = r<0.45 ? 0 : (r<0.775 ? 1 : 2); // 成功45%，普通32.5%，失败22.5%
+  const q = r<0.6 ? 0 : (r<0.85 ? 1 : 2);
   const dish = { id:uid(), n:d0.n, e:d0.e, q:q, time:Date.now() };
   const msg = { id:uid(), from:'bot', type:'dish', cook:true, dish:dish, note:cookPick(COOK_TREAT_NOTES[q]), time:Date.now(), read:true };
   try{ assignGroupSender(msg); }catch(e){}
@@ -15398,11 +15437,57 @@ function renderStatusCard(){
         <span class="sc-dn-icon">${scTod()==='night'?'🌙':'☀️'}</span>
         <span class="sc-dn-copy"><small>HIS WORLD · 他那边的时间</small><strong>${scTod()==='night'?'夜晚':'白天'}</strong></span>
       </div>
+      ${myMoodBlockHtml()}
     </div>`;
 }
+const TA_MOODS = [['难过','😢'],['开心','😊'],['疲劳','😪'],['吃醋','🍋']];
+let taMoodRec = null;
+let taMoodPend = null;
+function taMoodWindowEnd(){
+  const d = new Date();
+  const h = d.getHours();
+  if(h!==23 && h!==0) return null;
+  const e = new Date(d);
+  if(h===23) e.setDate(e.getDate()+1);
+  e.setHours(1,0,0,0);
+  return e.getTime();
+}
+function taMoodDayKey(){
+  const d = new Date();
+  if(d.getHours() < 1) d.setDate(d.getDate()-1);
+  const p = n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function taMoodTick(){
+  const end = taMoodWindowEnd();
+  if(!end) return;
+  const key = taMoodDayKey();
+  if(taMoodRec && taMoodRec.date===key) return;
+  const now = Date.now();
+  if(!taMoodPend || taMoodPend.date!==key){
+    taMoodPend = { date:key, at: now + Math.random()*Math.max(0, Math.min(60*60*1000, end-now-60*1000)) };
+  }
+  if(now < taMoodPend.at) return;
+  const m = TA_MOODS[Math.floor(Math.random()*TA_MOODS.length)];
+  taMoodRec = { date:key, mood:m[0], time:now };
+  sSet('ta-daily-mood', taMoodRec).catch(()=>{});
+  sGet('ta-mood-log', []).then(log=>{
+    log = (log||[]).filter(x=>x.date!==key);
+    log.push({ date:key, mood:m[0] });
+    return sSet('ta-mood-log', log.slice(-120));
+  }).catch(()=>{});
+}
+function myMoodBlockHtml(){
+  taMoodTick();
+  const cur = (taMoodRec && taMoodRec.date===taMoodDayKey()) ? taMoodRec.mood : null;
+  const chips = TA_MOODS.map(m=>'<span class="sc-mm'+(cur===m[0]?' on':'')+'"><span>'+m[1]+'</span>'+m[0]+'</span>').join('');
+  const hint = cur ? '他今天选了「'+cur+'」' : (taMoodWindowEnd() ? '他正在想今天的心情……' : '每晚 23:00–1:00 他会选一个今日心情');
+  return '<div class="sc-mymood"><div class="sc-mm-h"><small>HIS MOOD · 他的今日心情</small><span>'+hint+'</span></div><div class="sc-mm-row">'+chips+'</div></div>';
+}
+sGet('ta-daily-mood', null).then(r=>{ taMoodRec = r; if(document.getElementById('scRoot')) renderStatusCard(); }).catch(()=>{});
 loadStatusCard();
 setInterval(()=>{ try{ const label=scStatusLabel(); const el=document.getElementById('chatCStat'); if(el && currentView==='chat') el.textContent=label; }catch(e){} }, 30000);
-setInterval(()=>{ try{ scMoodValue(); cookResolvePending(); }catch(e){} }, 30000);
+setInterval(()=>{ try{ scMoodValue(); cookResolvePending(); taMoodTick(); }catch(e){} }, 30000);
 
 
 let mallState = {
@@ -18965,6 +19050,25 @@ sup.er-ref{font-size:.62em;line-height:0;vertical-align:super;margin:0 1px;font-
 .er-reader[data-kind="epub"] .er-slider-wrap{display:block}
 .er-reader[data-kind="epub"] .er-pagelabel{flex:0 0 auto;text-align:left}
 .ebook-toast{letter-spacing:.5px;box-shadow:0 8px 22px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+</style>
+<style id="misc-polish-2">
+.moment-grid{display:grid;gap:4px;margin-top:6px}
+.moment-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block}
+.h2-cols .h2-mini:only-child{grid-column:1/-1;flex:1 1 100%}
+.sc-mymood{margin-top:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06)}
+.sc-mm-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.sc-mm-h small{letter-spacing:1px;opacity:.6;font-size:10px}
+.sc-mm-h span{font-size:11px;opacity:.7}
+.sc-mm-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sc-mm{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:14px;border:1.5px solid rgba(0,0,0,.08);background:#fff;font-size:12px;color:inherit}
+.sc-mm span{font-size:22px}
+.sc-mm.on{border-color:var(--rouge);background:rgba(217,107,120,.12);font-weight:700}
+.sc-mm{opacity:.5}
+.sc-mm.on{opacity:1}
+
+.moment-del{margin-left:16px;color:var(--ink-soft);font-size:12px;cursor:pointer}
+.moment-del:active{opacity:.6}
+#view-home #homePage1 .home-quick{grid-template-columns:repeat(4,1fr)!important}
 </style>
 <style id="daily-label-size">
 /* Daily 图标下的文字：按你的要求设为 10px */
