@@ -2191,11 +2191,6 @@
     <div class="mb-panel" id="mailboxBody"></div>
   </section>
 
-  <section id="view-mall" class="view hidden">
-    <div class="view-head"><div class="icon-btn" onclick="go('home')">←</div><h2 class="ml-title"><small>DREAM MALL · 为 TA 挑一份心意</small><span>商场</span></h2></div>
-    <div id="mallBody" style="padding:12px 14px 120px;overflow-y:auto;height:calc(100% - 52px);background:transparent;"></div>
-  </section>
-
   <!-- ============ MOYU 摸鱼小记 ============ -->
   <section id="view-moyu" class="view hidden">
     <div class="view-head"><div class="icon-btn" onclick="go(_moyuBack)">←</div><h2>摸鱼小记</h2></div>
@@ -2945,7 +2940,7 @@ function normalizeLoadedSettings(){
 /* ============================================================
    NAV
    ============================================================ */
-const VIEW_TITLES = { home:'EVAN', chat:'传讯', cards:'字卡', ledger:'记账', period:'月经', favs:'收藏', anniv:'纪念日', settings:'设置', diary:'日记', beautify:'美化', moments:'朋友圈', mailbox:'信箱', calls:'通话', pet:'宠物', moyu:'摸鱼小记', mall:'商场' };
+const VIEW_TITLES = { home:'EVAN', chat:'传讯', cards:'字卡', ledger:'记账', period:'月经', favs:'收藏', anniv:'纪念日', settings:'设置', diary:'日记', beautify:'美化', moments:'朋友圈', mailbox:'信箱', calls:'通话', pet:'宠物', moyu:'摸鱼小记' };
 function go(name){
   if(name==='mall' || name==='diary' || name==='lifephotos') name = 'home';
   if(name==='beautify') name = 'settings'; // 美化已并入设置
@@ -2998,7 +2993,6 @@ function go(name){
   if(name==='mailbox'){ mailboxSetTab(mailboxState.tab); }
   if(name==='bili'){ renderBiliPage(); }
   if(name==='pet'){ petUI.page='list'; window.petHomeUnread=false; if(typeof renderUnreadDots==='function') renderUnreadDots(); renderPet(); }
-  if(name==='mall'){ renderMall(); }
   if(name==='moments'){
     renderMoments();
     if(momentsUnread){ momentsUnread=false; sSet('moments-unread', false); renderUnreadDots(); }
@@ -3552,7 +3546,7 @@ document.addEventListener('visibilitychange', ()=>{
 // 从 bfcache 恢复（部分浏览器不派发 visibilitychange）时也补一次
 window.addEventListener('pageshow', function(){ if(typeof checkProactiveDue === 'function') checkProactiveDue(); });
 setInterval(refreshTodayStatusIfDue, 10*60*1000); // 前台长时间停留时，每 10 分钟兜底检查一次
-setInterval(()=>{ const bgOn = (typeof bgSettings!=='undefined' && bgSettings && bgSettings.keepAlive); if((document.visibilityState==='visible' || bgOn) && typeof checkProactiveDue==='function') checkProactiveDue(); if((document.visibilityState==='visible' || bgOn) && typeof checkMallAutoBuy==='function') checkMallAutoBuy(); if((document.visibilityState==='visible' || bgOn) && typeof checkMallCartPick==='function') checkMallCartPick(); if((document.visibilityState==='visible' || bgOn) && typeof checkMallReq==='function') checkMallReq(); if((document.visibilityState==='visible' || bgOn) && typeof checkTransferDue==='function') checkTransferDue(); }, 60*1000); // 每 1 分钟兜底检查一次主动消息（前台，或开了后台保活时在后台也查）
+setInterval(()=>{ const bgOn = (typeof bgSettings!=='undefined' && bgSettings && bgSettings.keepAlive); if((document.visibilityState==='visible' || bgOn) && typeof checkProactiveDue==='function') checkProactiveDue(); if((document.visibilityState==='visible' || bgOn) && typeof checkTransferDue==='function') checkTransferDue(); }, 60*1000); // 每 1 分钟兜底检查一次主动消息（前台，或开了后台保活时在后台也查）
 
 
 function normalizeCardsJson(raw){
@@ -8849,7 +8843,7 @@ function maybeBotFavoriteSong(song){
   const key = String(song.id || song.name);
   if(_vinylFavTriedKey === key) return; // 本曲已抽过
   _vinylFavTriedKey = key;
-  if(Math.random() > 0.06) return;
+  if(Math.random() > 0.03) return; // 约 3% 收藏歌曲
   if(companionFavorites.some(function(f){ return f.type === 'song' && String(f.songId || f.name) === key; })) return;
   addCompanionFavorite({ type:'song', songId:String(song.id || ''), name:song.name, artist:song.artist || '', pic:song.pic || '', note: FAV_SONG_NOTES[Math.floor(Math.random()*FAV_SONG_NOTES.length)], at: Date.now() });
 }
@@ -10336,7 +10330,7 @@ function sortPlaylistOriginal(){
   try{ renderPlaylistPreview(); }catch(e){}
 }
 
-/* 梦角切歌：一起听进行中，约每 2.5～6.5 分钟 roll 一次，约 8% 概率真的切 */
+/* 梦角切歌：一起听进行中，约每 2.5～6.5 分钟 roll 一次，约 5% 概率真的切 */
 var _companionSkipTimer = null;
 function scheduleCompanionSkipSong(){
   if(_companionSkipTimer){ clearTimeout(_companionSkipTimer); _companionSkipTimer = null; }
@@ -10354,7 +10348,7 @@ async function companionMaybeSkipSong(){
   if(!st || !st.active || !st.accepted) return;
   if(!st.playing) return; // 没在播就不切
   if(!st.playlist || st.playlist.length < 2) return;
-  if(Math.random() > 0.08) return; // 约 8% 真的切
+  if(Math.random() > 0.05) return; // 约 5% 真的切
   var who = (profile && profile.myName) ? profile.myName : '小羽';
   var phrase = who + '，我想换一首歌听';
   // 梦角切歌：总是在歌单里随机挑一首（不跟当前同一首）
@@ -15490,796 +15484,15 @@ setInterval(()=>{ try{ const label=scStatusLabel(); const el=document.getElement
 setInterval(()=>{ try{ scMoodValue(); cookResolvePending(); taMoodTick(); }catch(e){} }, 30000);
 
 
-let mallState = {
-  gifts: [],
-  ledger: [],
-  customItems: [],
-  cart: [],
-  buyProb: 25,
-  autoBuy: true,
-  autoBuyMinMin: 30,
-  autoBuyMaxMin: 180,
-  nextAutoBuyAt: null,
-  lastBuyCheck: 0,
-  pendingCart: null,
-  nextCartPickAt: null,
-  reqEnabled: true,
-  reqProb: 60,
-  reqMinMin: 60,
-  reqMaxMin: 240,
-  nextReqAt: null
-};
-const MALL_ITEMS = {
-  daily: [
-    {id:'d1', name:'洗衣液', emoji:'🧴', price:28},
-    {id:'d2', name:'纸巾', emoji:'🧻', price:12},
-    {id:'d4', name:'洗发水', emoji:'🧴', price:45},
-    {id:'d6', name:'充电器', emoji:'🔌', price:39},
-    {id:'d7', name:'沐浴露', emoji:'🧼', price:36},
-    {id:'d8', name:'护手霜', emoji:'💅', price:29},
-    {id:'d9', name:'垃圾袋', emoji:'🗑️', price:9},
-    {id:'d10', name:'收纳盒', emoji:'📦', price:25},
-    {id:'d12', name:'雨伞', emoji:'☂️', price:42},
-    {id:'d13', name:'水杯', emoji:'🥤', price:28},
-    {id:'d14', name:'充电宝', emoji:'🔋', price:89},
-    {id:'d15', name:'耳机', emoji:'🎧', price:129},
-    {id:'d16', name:'口罩', emoji:'😷', price:15},
-    {id:'d17', name:'创可贴', emoji:'🩹', price:8},
-    {id:'d18', name:'维生素', emoji:'💊', price:48},
-    {id:'d19', name:'洗衣液补充装', emoji:'🧴', price:18},
-    {id:'d20', name:'衣架', emoji:'🪝', price:16}
-  ],
-  couple: [
-    {id:'c1', name:'情侣手链', emoji:'📿', price:88},
-    {id:'c2', name:'情侣马克杯', emoji:'☕', price:56},
-    {id:'c3', name:'情侣睡衣', emoji:'🥼', price:128},
-    {id:'c4', name:'情侣钥匙扣', emoji:'🔑', price:35},
-    {id:'c5', name:'情侣手机壳', emoji:'📱', price:49},
-    {id:'c6', name:'情侣项链', emoji:'💎', price:199},
-    {id:'c7', name:'情侣戒指', emoji:'💍', price:299},
-    {id:'c8', name:'情侣围巾', emoji:'🧣', price:78},
-    {id:'c9', name:'情侣帽子', emoji:'🧢', price:55},
-    {id:'c11', name:'情侣抱枕', emoji:'🧸', price:89},
-    {id:'c12', name:'情侣T恤', emoji:'👕', price:98},
-    {id:'c13', name:'情侣手表', emoji:'⌚', price:258},
-    {id:'c14', name:'情侣耳环', emoji:'✨', price:118},
-    {id:'c15', name:'情侣香薰', emoji:'🕯️', price:66},
-    {id:'c16', name:'情侣盲盒', emoji:'🎁', price:59},
-    {id:'c17', name:'情侣明信片套装', emoji:'📮', price:28},
-    {id:'c18', name:'情侣伞', emoji:'☂️', price:72}
-  ],
-  food: [
-    {id:'f1', name:'奶茶', emoji:'🧋', price:18},
-    {id:'f2', name:'蛋糕', emoji:'🍰', price:48},
-    {id:'f3', name:'巧克力', emoji:'🍫', price:25},
-    {id:'f4', name:'草莓', emoji:'🍓', price:32},
-    {id:'f5', name:'寿司套餐', emoji:'🍣', price:68},
-    {id:'f6', name:'火锅食材', emoji:'🍲', price:98},
-    {id:'f7', name:'冰淇淋', emoji:'🍦', price:15},
-    {id:'f8', name:'咖啡', emoji:'☕', price:22},
-    {id:'f9', name:'炸鸡', emoji:'🍗', price:38},
-    {id:'f10', name:'披萨', emoji:'🍕', price:55},
-    {id:'f11', name:'饺子', emoji:'🥟', price:28},
-    {id:'f12', name:'水果拼盘', emoji:'🍎', price:45},
-    {id:'f13', name:'小笼包', emoji:'🥟', price:26},
-    {id:'f14', name:'烧烤拼盘', emoji:'🍖', price:88},
-    {id:'f15', name:'甜甜圈', emoji:'🍩', price:16},
-    {id:'f16', name:'马卡龙', emoji:'🍪', price:42},
-    {id:'f17', name:'酸奶', emoji:'🥛', price:12},
-    {id:'f18', name:'薯片', emoji:'🥔', price:10},
-    {id:'f19', name:'泡面', emoji:'🍜', price:8},
-    {id:'f20', name:'红酒', emoji:'🍷', price:128}
-  ],
-  memorial: [
-    {id:'m1', name:'合照相框', emoji:'🖼️', price:66},
-    {id:'m2', name:'纪念相册', emoji:'📔', price:88},
-    {id:'m3', name:'定制星空灯', emoji:'✨', price:158},
-    {id:'m4', name:'手写情书本', emoji:'💌', price:45},
-    {id:'m5', name:'纪念银币', emoji:'🪙', price:120},
-    {id:'m6', name:'时间胶囊', emoji:'⏳', price:99},
-    {id:'m7', name:'定制星座图', emoji:'🌟', price:78},
-    {id:'m8', name:'恋爱日记本', emoji:'📓', price:38},
-    {id:'m9', name:'干花书签', emoji:'🌸', price:22},
-    {id:'m10', name:'定制音乐盒', emoji:'🎵', price:168},
-    {id:'m11', name:'纪念日蜡烛', emoji:'🕯️', price:48},
-    {id:'m12', name:'合影拍立得相纸', emoji:'📷', price:55},
-    {id:'m13', name:'定制抱枕印照', emoji:'🛏️', price:98},
-    {id:'m14', name:'恋爱纪念章', emoji:'🏅', price:66},
-    {id:'m15', name:'手绘肖像', emoji:'🎨', price:188},
-    {id:'m16', name:'定制钥匙牌', emoji:'🔑', price:35}
-  ]
-};
-const MALL_CAT_LABEL = { daily:'日常用品', couple:'情侣用品', food:'食物', memorial:'纪念品' };
+/* 商场功能已移除 */
+let mallState = { gifts:[], ledger:[], customItems:[], cart:[] };
+async function loadMallState(){ return mallState; }
+async function saveMallState(){}
+function renderMall(){}
+async function checkMallAutoBuy(){}
+async function checkMallCartPick(){}
+async function checkMallReq(){}
 
-const MALL_WEEKLY_POOL = {
-  daily: [
-    {id:'wd1', name:'星空投影灯', emoji:'🌌', price:99},
-    {id:'wd2', name:'暖手宝', emoji:'🔥', price:45},
-    {id:'wd3', name:'猫爪杯', emoji:'🐾', price:52},
-    {id:'wd4', name:'迷你加湿器', emoji:'💧', price:59},
-    {id:'wd5', name:'小夜灯', emoji:'🌙', price:39},
-    {id:'wd6', name:'护颈枕', emoji:'😴', price:49},
-    {id:'wd7', name:'泡脚桶', emoji:'🫧', price:68},
-    {id:'wd8', name:'真丝眼罩', emoji:'😪', price:25},
-    {id:'wd9', name:'保温杯', emoji:'🍵', price:58},
-    {id:'wd10', name:'便携小风扇', emoji:'🌀', price:35},
-    {id:'wd11', name:'香薰机', emoji:'💨', price:88},
-    {id:'wd12', name:'懒人沙发垫', emoji:'🛋️', price:79}
-  ],
-  couple: [
-    {id:'wc1', name:'双人拼图', emoji:'🧩', price:68},
-    {id:'wc2', name:'星座项链', emoji:'⭐', price:128},
-    {id:'wc3', name:'约会骰子', emoji:'🎲', price:33},
-    {id:'wc4', name:'恋爱存钱罐', emoji:'🐷', price:56},
-    {id:'wc5', name:'一起种的小盆栽', emoji:'🌱', price:39},
-    {id:'wc6', name:'双人手账本', emoji:'📔', price:42},
-    {id:'wc7', name:'情侣冰箱贴', emoji:'🧲', price:29},
-    {id:'wc8', name:'旋转木马音乐盒', emoji:'🎠', price:108},
-    {id:'wc9', name:'双人电影票', emoji:'🎬', price:90},
-    {id:'wc10', name:'情侣对杯', emoji:'🥂', price:76},
-    {id:'wc11', name:'情侣头像盲盒', emoji:'🎭', price:45},
-    {id:'wc12', name:'情侣挂件', emoji:'🎀', price:32}
-  ],
-  food: [
-    {id:'wf1', name:'糖葫芦', emoji:'🍡', price:12},
-    {id:'wf2', name:'烤红薯', emoji:'🍠', price:14},
-    {id:'wf3', name:'关东煮', emoji:'🍢', price:26},
-    {id:'wf4', name:'章鱼小丸子', emoji:'🐙', price:22},
-    {id:'wf5', name:'提拉米苏', emoji:'🍮', price:38},
-    {id:'wf6', name:'热巧克力', emoji:'☕', price:24},
-    {id:'wf7', name:'螺蛳粉', emoji:'🍜', price:29},
-    {id:'wf8', name:'草莓大福', emoji:'🍓', price:20},
-    {id:'wf9', name:'抹茶千层', emoji:'🍵', price:36},
-    {id:'wf10', name:'桂花糕', emoji:'🌼', price:24},
-    {id:'wf11', name:'麻辣烫', emoji:'🍲', price:32},
-    {id:'wf12', name:'爆米花', emoji:'🍿', price:18}
-  ],
-  memorial: [
-    {id:'wm1', name:'星空许愿瓶', emoji:'🫙', price:59},
-    {id:'wm2', name:'时光胶囊', emoji:'⏳', price:88},
-    {id:'wm3', name:'手写情书套装', emoji:'💌', price:36},
-    {id:'wm4', name:'定制星图', emoji:'🌠', price:168},
-    {id:'wm5', name:'纪念日台历', emoji:'📅', price:49},
-    {id:'wm6', name:'拍立得相纸', emoji:'🖼️', price:45},
-    {id:'wm7', name:'水晶球', emoji:'🔮', price:128},
-    {id:'wm8', name:'许愿卡片', emoji:'🎴', price:18},
-    {id:'wm9', name:'一百件小事清单', emoji:'✅', price:38},
-    {id:'wm10', name:'相册本', emoji:'📖', price:68},
-    {id:'wm11', name:'宝丽来相机', emoji:'📷', price:399},
-    {id:'wm12', name:'情侣签名杯垫', emoji:'🥤', price:32}
-  ]
-};
-function mallWeekSeed(){
-  const d = new Date();
-  const off = (d.getDay() + 6) % 7;
-  const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - off);
-  return mon.getFullYear()*10000 + (mon.getMonth()+1)*100 + mon.getDate();
-}
-function mallSeeded(seed){
-  let a = seed >>> 0;
-  return function(){
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function mallWeeklyItems(cat){
-  const key = String(cat || '');
-  const pool = (MALL_WEEKLY_POOL[key] || []).slice();
-  const rnd = mallSeeded(mallWeekSeed() * 31 + key.length * 7 + (key.charCodeAt(0) || 0));
-  for(let i = pool.length - 1; i > 0; i--){
-    const j = Math.floor(rnd() * (i + 1));
-    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-  }
-  return pool.slice(0, 6).map(function(x){ return Object.assign({}, x, { weekly:true }); });
-}
-function mallGetItems(cat){
-  const base = (MALL_ITEMS[cat] || []).slice();
-  const custom = (mallState.customItems || []).filter(x => x.cat === cat);
-  return mallWeeklyItems(cat).concat(base, custom);
-}
-function mallFindItem(itemId, cat){
-  if(cat){
-    return mallGetItems(cat).find(x => x.id === itemId) || null;
-  }
-  for(const k of Object.keys(MALL_ITEMS)){
-    const hit = mallGetItems(k).find(x => x.id === itemId);
-    if(hit) return hit;
-  }
-  return (mallState.customItems || []).find(x => x.id === itemId) || null;
-}
-function mallLedgerText(r, name){
-  const esc = t => (typeof escapeHtml==='function') ? escapeHtml(t) : t;
-  const note = r.note || '';
-  const m = /「(.+?)」/.exec(note);
-  if(!m) return (r.who==='me' ? '我' : name)+' · '+esc(note||r.type);
-  const item = esc('「'+m[1]+'」');
-  if(r.who==='me') return '我给'+name+'买了'+item;
-  if(note.startsWith('给自己')) return name+'给自己买了'+item;
-  return name+'给我买了'+item;
-}
-function mallPushLedger(who, type, amount, note){
-  if(!Array.isArray(mallState.ledger)) mallState.ledger = [];
-  mallState.ledger.unshift({
-    id: uid(), time: Date.now(), who, type, amount, note: note || ''
-  });
-  if(mallState.ledger.length > 200) mallState.ledger = mallState.ledger.slice(0, 200);
-}
-async function loadMallState(){
-  try{
-    const s = await sGet('mall-state', null);
-    if(s && typeof s==='object'){
-      mallState.gifts = Array.isArray(s.gifts) ? s.gifts : [];
-      mallState.ledger = Array.isArray(s.ledger) ? s.ledger.filter(r => r && (r.type==='buy' || r.type==='auto')) : [];
-      mallState.customItems = Array.isArray(s.customItems) ? s.customItems : [];
-      mallState.cart = Array.isArray(s.cart) ? s.cart : [];
-      mallState.buyProb = typeof s.buyProb==='number' ? Math.max(0,Math.min(100,s.buyProb)) : 25;
-      mallState.autoBuy = s.autoBuy !== false;
-      mallState.autoBuyMinMin = typeof s.autoBuyMinMin==='number' ? Math.max(1, Math.min(10080, s.autoBuyMinMin)) : 30;
-      mallState.autoBuyMaxMin = typeof s.autoBuyMaxMin==='number' ? Math.max(1, Math.min(10080, s.autoBuyMaxMin)) : 180;
-      if(mallState.autoBuyMinMin > mallState.autoBuyMaxMin){
-        const t = mallState.autoBuyMinMin; mallState.autoBuyMinMin = mallState.autoBuyMaxMin; mallState.autoBuyMaxMin = t;
-      }
-      mallState.nextAutoBuyAt = s.nextAutoBuyAt || null;
-      mallState.lastBuyCheck = s.lastBuyCheck || 0;
-      mallState.pendingCart = Array.isArray(s.pendingCart) ? s.pendingCart : null;
-      mallState.nextCartPickAt = s.nextCartPickAt || null;
-      mallState.reqEnabled = s.reqEnabled !== false;
-      mallState.reqProb = typeof s.reqProb==='number' ? Math.max(0, Math.min(100, s.reqProb)) : 60;
-      mallState.reqMinMin = typeof s.reqMinMin==='number' ? Math.max(1, Math.min(10080, s.reqMinMin)) : 60;
-      mallState.reqMaxMin = typeof s.reqMaxMin==='number' ? Math.max(1, Math.min(10080, s.reqMaxMin)) : 240;
-      if(mallState.reqMinMin > mallState.reqMaxMin){ const _rq = mallState.reqMinMin; mallState.reqMinMin = mallState.reqMaxMin; mallState.reqMaxMin = _rq; }
-      mallState.nextReqAt = s.nextReqAt || null;
-    }
-  }catch(e){}
-}
-async function saveMallState(){
-  try{ await sSet('mall-state', mallState); }catch(e){}
-}
-function mallScheduleNextAutoBuy(){
-  const a = Math.max(1, Number(mallState.autoBuyMinMin)||30) * 60 * 1000;
-  const b = Math.max(1, Number(mallState.autoBuyMaxMin)||180) * 60 * 1000;
-  const wait = Math.min(a,b) + Math.random() * (Math.abs(b-a) + 1);
-  mallState.nextAutoBuyAt = Date.now() + wait;
-}
-async function checkMallAutoBuy(){
-  try{
-    if(mallState.autoBuy === false) return;
-    if(!mallState.nextAutoBuyAt){
-      mallScheduleNextAutoBuy();
-      await saveMallState();
-      return;
-    }
-    if(Date.now() < mallState.nextAutoBuyAt) return;
-    mallScheduleNextAutoBuy();
-    const prob = (typeof mallState.buyProb==='number' ? mallState.buyProb : 25) / 100;
-    if(Math.random() > prob){
-      await saveMallState();
-      return;
-    }
-    const cats = Object.keys(MALL_ITEMS);
-    const all = [];
-    cats.forEach(cat => mallGetItems(cat).forEach(it => all.push({...it, _cat: cat})));
-    if(!all.length){ await saveMallState(); return; }
-    const it = all[Math.floor(Math.random()*all.length)];
-    const giftId = it.id + '-' + Date.now();
-    if(Math.random() < 0.35){
-      mallState.gifts.push({id:giftId, name:it.name, emoji:it.emoji, price:it.price, from:'ta', to:'ta', time:Date.now()});
-      mallPushLedger('ta', 'auto', -it.price, '给自己买了「'+it.name+'」');
-      await saveMallState();
-      const _selfText = '我今天给自己买了个「' + it.name + '」' + (it.emoji||'');
-      const _sm = {id:uid(), from:'bot', type:'gift', self:true, itemName:it.name, emoji:it.emoji||'🎁', price:it.price, note:_selfText, content:_selfText, time:Date.now(), read:true};
-      try{ assignGroupSender(_sm); }catch(e){}
-      if(!Array.isArray(chatMessages)) chatMessages = [];
-      chatMessages.push(_sm);
-      try{ renderChat(); }catch(e){}
-      try{ await recPut('chatMessages', _sm); }catch(e){}
-      if(currentView!=='chat' && !(typeof roomIsOpen==='function' && roomIsOpen())){
-        chatUnread = true;
-        try{ await sSet('chat-unread', true); renderUnreadDots(); }catch(e){}
-        try{ tryBgNotify(notifyNameForMsg(_sm), _selfText); }catch(e){}
-      }
-      try{ mallShowBuyCard('self', [it]); }catch(e){}
-      if(currentView === 'mall') try{ renderMall(); }catch(e){}
-      return;
-    }
-    mallState.gifts.push({id:giftId, name:it.name, emoji:it.emoji, price:it.price, from:'ta', to:'me', time:Date.now()});
-    mallPushLedger('ta', 'auto', -it.price, '买了「'+it.name+'」给你');
-    await saveMallState();
-    await pushGiftChatMsg(it, 'bot');
-    try{ mallShowBuyCard('me', [it]); }catch(e){}
-    if(currentView === 'mall') try{ renderMall(); }catch(e){}
-  }catch(e){ console.warn('checkMallAutoBuy', e); }
-}
-function mallShowBuyCard(who, items, skipped){
-  const old = document.getElementById('mallBuyRoot');
-  if(old) old.remove();
-  if(!items || !items.length) return;
-  const name = (chatSettings && chatSettings.companionName) || 'TA';
-  const title = who === 'self' ? escapeHtml(name) + ' 给自己买了' : escapeHtml(name) + ' 给你买了';
-  const icon = who === 'self' ? '🛍️' : '🎁';
-  let total = 0;
-  const rows = items.map(x=>{
-    total += Number(x.price||0);
-    return '<div class="mbc-row"><span class="mbc-e">'+escapeHtml(x.emoji||'🎁')+'</span><span class="mbc-n">'+escapeHtml(x.name||'')+'</span><span class="mbc-p">¥'+Number(x.price||0).toFixed(0)+'</span></div>';
-  }).join('');
-  const skipLine = (skipped && skipped.length) ? '<div class="mbc-sub">下次再买：'+skipped.map(x=>escapeHtml(x.name||'')).join('、')+'</div>' : '';
-  const root = document.createElement('div');
-  root.id = 'mallBuyRoot';
-  root.className = 'mbc-mask';
-  root.onclick = function(e){ if(e.target===root) root.remove(); };
-  root.innerHTML = '<div class="mbc-card"><div class="mbc-ico">'+icon+'</div><div class="mbc-title">'+title+'</div><div class="mbc-list">'+rows+'</div><div class="mbc-sub">共 '+items.length+' 件 · 合计 ¥'+total.toFixed(0)+'</div>'+skipLine+'<div class="mbc-btn" onclick="document.getElementById(\'mallBuyRoot\').remove()">知道了</div></div>';
-  document.body.appendChild(root);
-}
-function renderMall(initialCat){
-  loadMallState().then(()=>{
-    const body = document.getElementById('mallBody');
-    if(!body) return;
-    let html = `<div class="ml-seg" id="mlSeg"></div><div class="ml-sub" id="mlSub"></div><div id="mallItems"></div>`;
-    body.innerHTML = html;
-    const tab = (initialCat && ['daily','couple','food','memorial','cart','gifts','ledger','custom','settings'].includes(initialCat)) ? initialCat : (mallState._lastCat || 'daily');
-    mallShowCat(tab);
-  });
-}
-const MALL_GROUPS = [
-  { id:'browse', n:'逛', cats:[['daily','日常用品'],['couple','情侣用品'],['food','食物'],['memorial','纪念品']] },
-  { id:'cart', n:'购物车', cats:[['cart','购物车']] },
-  { id:'mine', n:'我的', cats:[['gifts','礼物柜'],['ledger','流水']] },
-  { id:'setting', n:'设置', cats:[['custom','自定义商品'],['settings','自动购买']] }
-];
-function mallGroupOf(cat){ return MALL_GROUPS.find(g=>g.cats.some(c=>c[0]===cat)) || MALL_GROUPS[0]; }
-function mallSyncGroup(cat){
-  const g = mallGroupOf(cat);
-  const seg = document.getElementById('mlSeg');
-  const sub = document.getElementById('mlSub');
-  if(seg) seg.innerHTML = MALL_GROUPS.map(x=>`<div class="ml-seg-i${x.id===g.id?' on':''}" onclick="mallShowCat('${x.cats[0][0]}')">${x.n}${x.id==='cart'?mallBadgeHtml():''}</div>`).join('');
-  if(sub) sub.style.display = g.cats.length > 1 ? '' : 'none';
-  if(sub) sub.innerHTML = g.cats.map(c=>`<span class="mb-tab ml-sub-i" data-cat="${c[0]}" onclick="mallShowCat('${c[0]}',this)">${c[1]}</span>`).join('');
-}
-function mallCartCount(){
-  return (mallState && Array.isArray(mallState.cart)) ? mallState.cart.length : 0;
-}
-function mallBadgeHtml(){
-  const n = mallCartCount();
-  return '<em class="ml-bdg' + (n > 0 ? '' : ' hidden') + '">' + n + '</em>';
-}
-function mallUpdateCartBar(){
-  const n = mallCartCount();
-  document.querySelectorAll('#view-mall .ml-bdg').forEach(function(e){
-    const changed = e.textContent !== String(n);
-    e.textContent = n;
-    e.classList.toggle('hidden', n <= 0);
-    if(changed && n > 0){ e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
-  });
-}
-function mallShowCat(cat, el){
-  mallState._lastCat = cat;
-  mallSyncGroup(cat);
-  el = null;
-  document.querySelectorAll('#mallBody .mb-tab').forEach(t=>t.classList.remove('on'));
-  if(el) el.classList.add('on');
-  else {
-    const t = document.querySelector(`#mallBody .mb-tab[data-cat="${cat}"]`);
-    if(t) t.classList.add('on');
-  }
-  const box = document.getElementById('mallItems');
-  if(!box) return;
-  const name = (chatSettings && chatSettings.companionName) || 'TA';
-  const safeName = (typeof escapeHtml==='function') ? escapeHtml(name) : String(name||'');
-
-  if(cat==='settings'){
-    box.innerHTML = `
-      <div class="ml-panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span style="font-size:14px;font-weight:500;">${safeName} 自动买礼物</span>
-          <span class="switch ${mallState.autoBuy!==false?'on':''}" onclick="this.classList.toggle('on');mallSetAutoBuy(this.classList.contains('on'))"><div class="dot"></div></span>
-        </div>
-        <label class="field" style="margin-top:12px;">自动检查间隔（分钟，最短 ～ 最长）</label>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input type="number" id="mallAutoMin" min="1" max="10080" value="${mallState.autoBuyMinMin||30}" style="width:100%;text-align:center;" onchange="mallSetAutoInterval()">
-          <span>～</span>
-          <input type="number" id="mallAutoMax" min="1" max="10080" value="${mallState.autoBuyMaxMin||180}" style="width:100%;text-align:center;" onchange="mallSetAutoInterval()">
-        </div>
-        <label class="field" style="margin-top:12px;">买到概率（自动购买）</label>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input type="number" id="mallBuyProb" min="0" max="100" step="1" value="${mallState.buyProb}" style="width:100%;text-align:center;" onchange="mallSetBuyProb(this.value)">
-          <span>%</span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;">
-          <span style="font-size:14px;font-weight:500;">${safeName}找你帮买</span>
-          <span class="switch ${mallState.reqEnabled!==false?'on':''}" onclick="this.classList.toggle('on');mallSetReqEnabled(this.classList.contains('on'))"><div class="dot"></div></span>
-        </div>
-        <label class="field" style="margin-top:12px;">找帮买间隔（分钟，最短 ～ 最长）</label>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input type="number" id="mallReqMin" min="1" max="10080" value="${mallState.reqMinMin||60}" style="width:100%;text-align:center;" onchange="mallSetReqInterval()">
-          <span>～</span>
-          <input type="number" id="mallReqMax" min="1" max="10080" value="${mallState.reqMaxMin||240}" style="width:100%;text-align:center;" onchange="mallSetReqInterval()">
-        </div>
-      </div>`;
-    return;
-  }
-
-  if(cat==='cart'){
-    const cart = Array.isArray(mallState.cart) ? mallState.cart : [];
-    if(!cart.length){
-      box.innerHTML = '<div class="ml-empty">购物车是空的～去挑几件加进来吧</div>';
-      return;
-    }
-    const total = cart.reduce((s,x)=>s+(Number(x.price)||0), 0);
-    box.innerHTML = `
-      <div class="ml-hint">共 ${cart.length} 件 · 合计 ¥${total}</div>
-      ${cart.map((x,i)=>`<div class="ml-li">
-        <div class="ml-li-e">${x.emoji||'🎁'}</div>
-        <div class="ml-li-m">
-          <div class="ml-li-n">${(typeof escapeHtml==='function')?escapeHtml(x.name):x.name}</div>
-          <div class="ml-li-s ml-li-p">¥${x.price}</div>
-        </div>
-        <div class="btn outline ml-li-b" onclick="mallRemoveCart(${i})">移除</div>
-      </div>`).join('')}
-      <div class="btn" style="width:100%;text-align:center;margin-top:10px;" onclick="mallSendCartToTa()">把清单发给${safeName}</div>
-      <div class="btn outline" style="width:100%;text-align:center;margin-top:8px;color:var(--rouge);" onclick="mallClearCart()">清空购物车</div>
-    `;
-    return;
-  }
-  if(cat==='gifts'){
-    if(!mallState.gifts.length){
-      box.innerHTML = '<div class="ml-empty">礼物柜还是空的～去买点礼物吧</div>';
-      return;
-    }
-    const sorted = mallState.gifts.slice().sort((a,b)=> (b.time||0)-(a.time||0));
-    box.innerHTML = sorted.map(g=>{
-      const who = g.from==='me' ? `我 → ${safeName}` : (g.to==='ta' ? `${safeName}给自己` : `${safeName} →我`);
-      const d = g.time ? new Date(g.time).toLocaleString() : '';
-      const gid = String(g.id||'').replace(/'/g,'');
-      return `<div class="ml-li">
-        <div class="ml-li-e">${g.emoji||'🎁'}</div>
-        <div class="ml-li-m">
-          <div class="ml-li-n">${(typeof escapeHtml==='function')?escapeHtml(g.name):g.name}</div>
-          <div class="ml-li-s">${who} · ¥${g.price} · ${d}</div>
-        </div>
-        <div class="btn outline ml-li-b" onclick="mallDeleteGift('${gid}')">删除</div>
-      </div>`;
-    }).join('');
-    return;
-  }
-
-  if(cat==='ledger'){
-    if(!mallState.ledger || !mallState.ledger.length){
-      box.innerHTML = '<div class="ml-empty">还没有流水记录</div>';
-      return;
-    }
-    box.innerHTML = mallState.ledger.map(r=>{
-      const sign = r.amount >= 0 ? '+' : '';
-      const col = r.amount >= 0 ? '#2a7a4b' : 'var(--rouge)';
-      const d = r.time ? new Date(r.time).toLocaleString() : '';
-      return `<div class="ml-led">
-        <div class="ml-led-h">
-          <div class="ml-led-t">${mallLedgerText(r, safeName)}</div>
-          <div class="ml-led-a" style="color:${col};">${sign}¥${Math.abs(Number(r.amount)||0).toFixed(0)}</div>
-        </div>
-        <div class="ml-li-s">${d}</div>
-      </div>`;
-    }).join('');
-    return;
-  }
-
-  if(cat==='custom'){
-    const list = mallState.customItems || [];
-    box.innerHTML = `
-      <div class="ml-panel">
-        <div style="font-weight:500;font-size:14px;margin-bottom:10px;">添加自定义商品</div>
-        <label class="field">分类</label>
-        <select id="mallCustomCat" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;">
-          <option value="daily">日常用品</option>
-          <option value="couple">情侣用品</option>
-          <option value="food">食物</option>
-          <option value="memorial">纪念品</option>
-        </select>
-        <label class="field">名称</label>
-        <input type="text" id="mallCustomName" placeholder="例如：限定周边" style="width:100%;margin-bottom:8px;">
-        <label class="field">Emoji</label>
-        <input type="text" id="mallCustomEmoji" placeholder="🎁" style="width:100%;margin-bottom:8px;">
-        <label class="field">价格（元）</label>
-        <input type="number" id="mallCustomPrice" min="1" value="50" style="width:100%;margin-bottom:10px;">
-        <div class="btn" style="width:100%;text-align:center;" onclick="mallAddCustomItem()">添加商品</div>
-      </div>
-      <div class="ml-hint">已添加 ${list.length} 件自定义商品</div>
-      ${list.length ? list.map(it=>{
-        const cid = String(it.id||'').replace(/'/g,'');
-        return `<div class="ml-li">
-          <div class="ml-li-e">${it.emoji||'🎁'}</div>
-          <div class="ml-li-m">
-            <div class="ml-li-n">${(typeof escapeHtml==='function')?escapeHtml(it.name):it.name}</div>
-            <div class="ml-li-s">${MALL_CAT_LABEL[it.cat]||it.cat} · ¥${it.price}</div>
-          </div>
-          <div class="btn outline ml-li-b" onclick="mallDeleteCustomItem('${cid}')">删除</div>
-        </div>`;
-      }).join('') : '<div class="ml-empty">还没有自定义商品</div>'}
-    `;
-    return;
-  }
-
-  const items = mallGetItems(cat);
-  const catLabel = (typeof MALL_CAT_LABEL !== 'undefined' && MALL_CAT_LABEL[cat]) || '';
-  box.innerHTML = '<div class="ml-shead"><div><b>' + catLabel + '</b><small>' + (items.some(x=>x.weekly) ? '每周一轮换 · 本周上新 ' + items.filter(x=>x.weekly).length + ' 件' : '挑一件，买给 ' + safeName + ' 或先放进购物车') + '</small></div><em>共 ' + items.length + ' 件</em></div><div class="ml-grid">' + items.map(it=>{
-    const isCustom = String(it.id||'').startsWith('custom-');
-    return `<div class="ml-card">
-      <div class="ml-pic">${it.emoji}</div>
-      <div class="ml-name">${it.name}${isCustom?'<span class="ml-tag">自定义</span>':(it.weekly?'<span class="ml-tag wk">本周</span>':'')}</div>
-      <div class="ml-price">¥${it.price}</div>
-      <div class="ml-act">
-        <div class="ml-add" onclick="mallAddToCart('${it.id}','${cat}')">加入购物车</div>
-        <div class="ml-buy" onclick="mallBuy('${it.id}','${cat}','me')">买给${safeName}</div>
-      </div>
-    </div>`;
-  }).join('') + '</div>';
-}
-async function mallSetBuyProb(v){
-  const n = parseInt(v,10);
-  mallState.buyProb = Math.max(0, Math.min(100, Number.isFinite(n) ? n : 25));
-  const el = document.getElementById('mallBuyProb'); if(el) el.value = mallState.buyProb;
-  await saveMallState();
-}
-async function mallSetAutoBuy(on){
-  mallState.autoBuy = !!on;
-  if(on && !mallState.nextAutoBuyAt) mallScheduleNextAutoBuy();
-  await saveMallState();
-}
-async function mallSetAutoInterval(){
-  let a = Math.max(1, Math.min(10080, parseInt(document.getElementById('mallAutoMin').value,10)||30));
-  let b = Math.max(1, Math.min(10080, parseInt(document.getElementById('mallAutoMax').value,10)||180));
-  if(a > b){ const t=a; a=b; b=t; }
-  mallState.autoBuyMinMin = a;
-  mallState.autoBuyMaxMin = b;
-  mallScheduleNextAutoBuy();
-  await saveMallState();
-  _flashToast('自动买礼物间隔已更新，已重新计时', false);
-}
-async function mallDeleteGift(gid){
-  if(!confirm('确定从礼物柜删除这件礼物吗？')) return;
-  mallState.gifts = (mallState.gifts||[]).filter(g => String(g.id) !== String(gid));
-  await saveMallState();
-  _flashToast('已删除', false);
-  mallShowCat('gifts');
-}
-async function mallAddCustomItem(){
-  const cat = (document.getElementById('mallCustomCat')||{}).value || 'daily';
-  const name = ((document.getElementById('mallCustomName')||{}).value || '').trim();
-  let emoji = ((document.getElementById('mallCustomEmoji')||{}).value || '').trim() || '🎁';
-  const price = Math.max(1, parseInt((document.getElementById('mallCustomPrice')||{}).value,10) || 50);
-  if(!name){ _flashToast('请填写商品名称', true); return; }
-  if(!Array.isArray(mallState.customItems)) mallState.customItems = [];
-  mallState.customItems.push({ id:'custom-'+uid(), cat, name, emoji, price });
-  await saveMallState();
-  _flashToast('已添加「'+name+'」', false);
-  mallShowCat('custom');
-}
-async function mallDeleteCustomItem(cid){
-  if(!confirm('确定删除这个自定义商品吗？')) return;
-  mallState.customItems = (mallState.customItems||[]).filter(x => String(x.id) !== String(cid));
-  await saveMallState();
-  _flashToast('已删除', false);
-  mallShowCat('custom');
-}
-async function pushGiftChatMsg(it, from){
-  const msg = {
-    id: uid(),
-    from: from,
-    type: 'gift',
-    itemName: it.name,
-    emoji: it.emoji || '🎁',
-    price: it.price,
-    content: it.name,
-    time: Date.now(),
-    read: from === 'bot' ? true : false
-  };
-  chatMessages.push(msg);
-  try{ await recPut('chatMessages', msg); }catch(e){ console.warn('gift chat put fail', e); }
-  if(from === 'bot'){
-    if(currentView !== 'chat'){
-      chatUnread = true;
-      try{ await sSet('chat-unread', true); }catch(e){}
-      try{ renderUnreadDots(); }catch(e){}
-    }
-  }
-  if(currentView === 'chat'){
-    try{ renderChat(); scrollChatBottom(); }catch(e){}
-  }
-}
-async function mallAddToCart(itemId, cat){
-  const it = mallFindItem(itemId, cat);
-  if(!it) return;
-  if(!Array.isArray(mallState.cart)) mallState.cart = [];
-  if(mallState.cart.some(x => x.name===it.name)){
-    _flashToast('购物车里已经有「'+it.name+'」了', false);
-    return;
-  }
-  mallState.cart.push({name:it.name, emoji:it.emoji, price:it.price});
-  await saveMallState();
-  _flashToast('已添加一件商品到购物车', false);
-  mallUpdateCartBar();
-  /* 不再自动跳转购物车：加完留在当前分类，可继续加，之后手动点「购物车」查看 */
-}
-async function mallRemoveCart(idx){
-  if(!Array.isArray(mallState.cart)) return;
-  mallState.cart.splice(Number(idx)||0,1);
-  await saveMallState();
-  mallShowCat('cart');
-}
-async function mallClearCart(){
-  mallState.cart = [];
-  await saveMallState();
-  _flashToast('购物车已清空', false);
-  mallShowCat('cart');
-}
-async function mallSendCartToTa(){
-  const cart = Array.isArray(mallState.cart) ? mallState.cart.slice() : [];
-  if(!cart.length){ _flashToast('购物车是空的，先加几件吧', true); return; }
-  const total = cart.reduce((s,x)=>s+(Number(x.price)||0), 0);
-  const name = (chatSettings && chatSettings.companionName) || 'TA';
-  const cmsg = {id:uid(), from:'user', type:'cart', items:cart.map(x=>({name:x.name,emoji:x.emoji,price:x.price})), total, content:'购物清单', time:Date.now(), read:false};
-  if(!Array.isArray(chatMessages)) chatMessages = [];
-  chatMessages.push(cmsg);
-  try{ renderChat(); scrollChatBottom(); }catch(e){}
-  try{ await recPut('chatMessages', cmsg); }catch(e){}
-  mallState.cart = [];
-  mallState.pendingCart = cart;
-  mallState.nextCartPickAt = Date.now() + Math.random()*5*3600*1000; // 0~5 小时内随机挑
-  await saveMallState();
-  _flashToast('清单已发给 '+name+'，等待'+name+'的挑选～', false);
-  if(currentView==='mall'){ try{ mallShowCat('cart'); }catch(e){} }
-}
-async function mallDoCartPick(cart){
-  const bought = [], skipped = [];
-  for(const x of cart){ if(Math.random() < 0.8) bought.push(x); else skipped.push(x); }
-  if(!bought.length && cart.length){
-    const pick = cart[Math.floor(Math.random()*cart.length)];
-    bought.push(pick);
-    const si = skipped.findIndex(z=>z.name===pick.name);
-    if(si>=0) skipped.splice(si,1);
-  }
-  for(const x of bought){
-    const gid = 'cart-'+Date.now()+'-'+Math.floor(Math.random()*1000);
-    mallState.gifts.push({id:gid, name:x.name, emoji:x.emoji, price:x.price, from:'ta', to:'me', time:Date.now()});
-    mallPushLedger('ta', 'buy', -Number(x.price||0), '买了「'+x.name+'」给你');
-  }
-  await saveMallState();
-  const boughtNames = bought.map(x => x.name).join('、');
-  let replyText = '看到你的清单了～我给你买了：' + boughtNames + '。';
-  if(skipped.length) replyText += skipped.map(x=>x.name).join('、') + ' 下次再买～';
-  else replyText += '都给你安排上了～';
-  const bmsg = {id:uid(), from:'bot', type:'cart', title:'🛒 看到你的清单了～', items:bought.map(x=>({name:x.name,emoji:x.emoji,price:x.price})), skipped:skipped.map(x=>({name:x.name,emoji:x.emoji,price:x.price})), total:bought.reduce((a,x)=>a+Number(x.price||0),0), content:replyText, time:Date.now(), read:true};
-  try{ assignGroupSender(bmsg); }catch(e){}
-  chatMessages.push(bmsg);
-  try{ renderChat(); }catch(e){}
-  try{ await recPut('chatMessages', bmsg); }catch(e){}
-  if(currentView!=='chat' && !(typeof roomIsOpen==='function' && roomIsOpen())){
-    chatUnread = true;
-    try{ await sSet('chat-unread', true); renderUnreadDots(); }catch(e){}
-    try{ tryBgNotify(notifyNameForMsg(bmsg), replyText); }catch(e){}
-  }
-  try{ mallShowBuyCard('me', bought, skipped); }catch(e){}
-}
-let _cartPickBusy = false;
-async function checkMallCartPick(){
-  if(_cartPickBusy) return;
-  if(!mallState.pendingCart || !mallState.pendingCart.length) return;
-  if(!mallState.nextCartPickAt) return;
-  if(Date.now() < mallState.nextCartPickAt) return;
-  _cartPickBusy = true;
-  try{
-    const cart = mallState.pendingCart;
-    mallState.pendingCart = null;
-    mallState.nextCartPickAt = null;
-    await saveMallState();
-    await mallDoCartPick(cart);
-  }catch(e){ console.warn('checkMallCartPick', e); }
-  finally{ _cartPickBusy = false; }
-}
-function mallScheduleNextReq(){
-  const a = Math.max(1, Number(mallState.reqMinMin)||60) * 60 * 1000;
-  const b = Math.max(1, Number(mallState.reqMaxMin)||240) * 60 * 1000;
-  const wait = Math.min(a,b) + Math.random() * (Math.abs(b-a) + 1);
-  mallState.nextReqAt = Date.now() + wait;
-}
-async function checkMallReq(){
-  try{
-    if(mallState.reqEnabled === false) return;
-    if(!mallState.nextReqAt){ mallScheduleNextReq(); await saveMallState(); return; }
-    if(Date.now() < mallState.nextReqAt) return;
-    mallScheduleNextReq();
-    const prob = (typeof mallState.reqProb==='number' ? mallState.reqProb : 60) / 100;
-    if(Math.random() > prob){ await saveMallState(); return; }
-    const all = [];
-    Object.keys(MALL_ITEMS).forEach(cat => mallGetItems(cat).forEach(it => all.push(Object.assign({}, it, {_cat:cat}))));
-    if(!all.length){ await saveMallState(); return; }
-    const n = 1 + Math.floor(Math.random()*2);
-    const pool = all.slice();
-    const picked = [];
-    for(let i=0;i<n && pool.length;i++){ picked.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
-    const items = picked.map(x=>({name:x.name, emoji:x.emoji, price:x.price}));
-    const total = items.reduce((s,x)=>s+Number(x.price||0),0);
-    const notes = ['可以帮我买吗～','这些我想要，可以帮我买吗？','拜拜啦，可以帮我买吗～','看到这些好心动，可以帮我买吗？'];
-    const wmsg = {id:uid(), from:'bot', type:'wish', items, total, note:notes[Math.floor(Math.random()*notes.length)], status:'pending', time:Date.now(), read:true};
-    try{ assignGroupSender(wmsg); }catch(e){}
-    if(!Array.isArray(chatMessages)) chatMessages = [];
-    chatMessages.push(wmsg);
-    await saveMallState();
-    if(currentView==='chat'){ try{ renderChat(); scrollChatBottom(); }catch(e){} }
-    if(currentView!=='chat' && !(typeof roomIsOpen==='function' && roomIsOpen())){
-      chatUnread = true;
-      try{ await sSet('chat-unread', true); renderUnreadDots(); }catch(e){}
-      try{ tryBgNotify(notifyNameForMsg(wmsg), wmsg.note); }catch(e){}
-    }
-  }catch(e){ console.warn('checkMallReq', e); }
-}
-async function wishAccept(id){
-  const m = chatMessages.find(x=>x.id===id);
-  if(!m || m.type!=='wish' || (m.status||'pending')!=='pending') return;
-  const items = m.items||[];
-  const name = (chatSettings && chatSettings.companionName) || 'TA';
-  for(const x of items){
-    mallState.gifts.push({id:'wish-'+Date.now()+'-'+Math.floor(Math.random()*1000), name:x.name, emoji:x.emoji, price:x.price, from:'me', to:'ta', time:Date.now()});
-    mallPushLedger('me', 'buy', -Number(x.price||0), '帮TA买了「'+x.name+'」');
-  }
-  m.status = 'bought';
-  try{ await saveMallState(); }catch(e){}
-  try{ await recPut('chatMessages', m); }catch(e){}
-  const reply = {id:uid(), from:'bot', type:'text', content:'谢谢'+(profile.myName||'你'), time:Date.now(), read:true};
-  try{ assignGroupSender(reply); }catch(e){}
-  if(!Array.isArray(chatMessages)) chatMessages = [];
-  chatMessages.push(reply);
-  try{ await recPut('chatMessages', reply); }catch(e){}
-  _flashToast('已帮 '+name+'买下 '+items.length+'件', false);
-  try{ renderChat(); scrollChatBottom(); }catch(e){}
-  if(currentView==='mall'){ try{ renderMall(); }catch(e){} }
-}
-async function wishDecline(id){
-  const m = chatMessages.find(x=>x.id===id);
-  if(!m || m.type!=='wish' || (m.status||'pending')!=='pending') return;
-  m.status = 'declined';
-  try{ await recPut('chatMessages', m); }catch(e){}
-  try{ renderChat(); }catch(e){}
-}
-async function mallSetReqEnabled(on){
-  mallState.reqEnabled = !!on;
-  if(on && !mallState.nextReqAt) mallScheduleNextReq();
-  await saveMallState();
-}
-async function mallSetReqInterval(){
-  let a = Math.max(1, Math.min(10080, parseInt(document.getElementById('mallReqMin').value,10)||60));
-  let b = Math.max(1, Math.min(10080, parseInt(document.getElementById('mallReqMax').value,10)||240));
-  if(a > b){ const t=a; a=b; b=t; }
-  mallState.reqMinMin = a;
-  mallState.reqMaxMin = b;
-  mallScheduleNextReq();
-  await saveMallState();
-  _flashToast('找帮买间隔已更新，已重新计时', false);
-}
-async function mallBuy(itemId, cat, who){
-
-  const it = mallFindItem(itemId, cat);
-  if(!it) return;
-  const name = (chatSettings && chatSettings.companionName) || 'TA';
-  mallState.gifts.push({id:it.id+'-'+Date.now(), name:it.name, emoji:it.emoji, price:it.price, from:'me', to:'ta', time:Date.now()});
-  mallPushLedger('me', 'buy', -it.price, '买了「'+it.name+'」送给'+name);
-  await saveMallState();
-  await pushGiftChatMsg(it, 'user');
-  _flashToast(`已买「${it.name}」送给 ${name} 💕`, false);
-  renderMall(cat || mallState._lastCat || 'daily');
-}
-loadMallState().then(()=>{
-  if(mallState.autoBuy !== false && !mallState.nextAutoBuyAt){
-    mallScheduleNextAutoBuy();
-    saveMallState();
-  }
-  if(mallState.reqEnabled !== false && !mallState.nextReqAt){
-    mallScheduleNextReq();
-    saveMallState();
-  }
-}).catch(()=>{});
 
 </script>
 <style>
@@ -16386,7 +15599,7 @@ loadMallState().then(()=>{
 #view-home #homePage2 .h2-hab-t{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #view-home #homePage2 .h2-chk{width:17px;height:17px;flex:0 0 17px;}
 #view-home #homePage2 .h2-hab.on .h2-chk::after{left:5px;top:1.5px;width:4px;height:8px;}#view-home #homePage2 .h2-empty{padding:12px 0;line-height:1.7;}
-#view-home #homePage2 .h2-daily-grid{flex:1 1 auto;min-height:0;margin:0;padding:6px 0 0;border-top:1px solid rgba(42,36,31,.09);grid-template-columns:1fr 1fr;gap:6px 4px;align-content:space-evenly;}
+#view-home #homePage2 .h2-daily-grid{flex:1 1 auto;min-height:0;margin:0;padding:6px 0 0;border-top:1px solid rgba(42,36,31,.09);grid-template-columns:1fr 1fr;gap:6px 4px;align-content:start;}
 #view-home #homePage2 .h2-d{gap:4px;}
 #view-home #homePage2 .h2-d span{width:34px;height:34px;padding:8px;}
 #view-home #homePage2 .h2-d em{font-size:10.5px;letter-spacing:1px;}
@@ -16413,7 +15626,7 @@ html:has(#view-home:not(.hidden)) .shell{min-height:0!important;height:100dvh;pa
 #view-home #homePage2 .h2-habit .h2-empty{padding:18px 0;}
 #view-home #homePage2 .h2-dview{flex:1 1 0;min-height:0;overflow:hidden;position:relative;border-top:1px solid rgba(42,36,31,.09);margin-top:2px;}
 #view-home #homePage2 .h2-dtrack{display:flex;width:100%;height:100%;will-change:transform;}
-#view-home #homePage2 .h2-dpage{flex:0 0 100%;min-width:0;height:100%;box-sizing:border-box;border-top:0!important;padding:6px 0 0!important;margin:0!important;align-content:space-evenly;}
+#view-home #homePage2 .h2-dpage{flex:0 0 100%;min-width:0;height:100%;box-sizing:border-box;border-top:0!important;padding:6px 0 0!important;margin:0!important;align-content:start;}
 #view-home #homePage2 .h2-ddots{margin-left:auto;display:inline-flex;gap:5px;padding:4px 0 4px 8px;}
 #view-home #homePage2 .h2-ddots i{width:5px;height:5px;border-radius:50%;background:rgba(42,36,31,.22);transition:all .2s;}
 #view-home #homePage2 .h2-ddots i.on{width:13px;border-radius:3px;background:var(--rouge);}
@@ -16449,7 +15662,7 @@ html:has(#view-home:not(.hidden)) .shell{min-height:0!important;height:100dvh;pa
 #view-home #homePage2 .h2-sqhead{margin-bottom:2px!important;}
 #view-home #homePage2 .h2-dview{margin-top:0!important;border-top:1px solid rgba(42,36,31,.09)!important;}
 #view-home #homePage2 .h2-dpage{padding-top:2px!important;}
-#view-home #homePage2 .h2-daily-grid{padding-top:2px!important;gap:3px 4px!important;align-content:space-evenly!important;}
+#view-home #homePage2 .h2-daily-grid{padding-top:2px!important;gap:3px 4px!important;align-content:start!important;}
 #view-home #homePage2 .h2-d{gap:3px!important;}
 #view-home #homePage2 .h2-d em{font-size:9px!important;letter-spacing:.4px!important;line-height:1.2!important;}
 #view-home #homePage2 .h2-d span{width:33px!important;height:33px!important;padding:7px!important;}
@@ -16815,7 +16028,7 @@ html:has(#view-home:not(.hidden)) .shell{min-height:0!important;height:100dvh;pa
 </style>
 <style id="ui-refresh">
 body[data-view="chat"],body[data-view="mall"],body[data-view="diary"]{background:#F4F6F8}
-#view-chat,#view-mall,#view-diary,.dy-sheet{--paper:#F4F6F8;--paper-2:#EEF1F4;--ink:#22262B;--ink-soft:#8A929C;--rule:#E3E8ED;--rouge:#7C93AB;--blush:#E6EBF0}
+#view-chat,#view-diary,.dy-sheet{--paper:#F4F6F8;--paper-2:#EEF1F4;--ink:#22262B;--ink-soft:#8A929C;--rule:#E3E8ED;--rouge:#7C93AB;--blush:#E6EBF0}
 #view-chat{background:#F4F6F8}
 #view-chat .chat-head{background:#fff;border-bottom:none;box-shadow:0 6px 20px -14px rgba(60,80,100,.3);padding:12px 14px;gap:6px}
 #view-chat .chat-head .cname{font-family:inherit;font-weight:500;font-size:15px}
@@ -16845,8 +16058,8 @@ body[data-view="chat"],body[data-view="mall"],body[data-view="diary"]{background
 #view-chat .chat-input-bar .mini-btn:last-child{background:#22262B}
 #view-chat .chat-input-bar .mini-btn:last-child svg{stroke:#fff}
 #view-mall .view-head h2,#view-diary .view-head h2{font-family:inherit;font-weight:500;letter-spacing:2px}
-#view-mall .view-head h2.ml-title{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.15;letter-spacing:1px;font-weight:800;margin:0 0 0 4px;}
-#view-mall .view-head h2.ml-title small{font-family:'Courier New',monospace;font-size:10px;font-weight:400;letter-spacing:2px;color:#8A929C;}
+
+
 #view-mall .view-head h2.ml-title span{font-size:22px;color:#22262B;}
 .ml-seg{display:flex;gap:6px;padding:0;margin-top:6px;background:none;}
 .ml-seg-i{flex:1;text-align:center;padding:10px 0;font-size:13.5px;font-weight:600;color:#7A828C;border-radius:14px;background:transparent;}
