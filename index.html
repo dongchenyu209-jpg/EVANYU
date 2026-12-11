@@ -455,19 +455,6 @@
   .msg.wish-card .wish-acts .btn{ flex:1; padding:6px 0; font-size:12px; text-align:center; }
   .msg.wish-card .wish-status{ font-size:11px; color:var(--ink-soft); margin-top:7px; }
   .msg.wish-card .t{ padding:2px 10px 8px; font-size:10.5px; color:var(--ink-soft); text-align:center !important; }
-.msg.questionnaire{
-  background:#fff; border:1.5px solid #1a1a1a; border-radius:16px; padding:12px 14px; max-width:92%;
-}
-.msg.questionnaire .q-title{ font-family:'Songti SC', STSong, SimSun, 'Noto Serif CJK SC', serif; font-weight:700; font-size:13.5px; color:var(--rouge); margin-bottom:8px; }
-.msg.questionnaire .q-question{ font-size:13.5px; line-height:1.5; margin-bottom:10px; }
-.msg.questionnaire .q-option{
-  display:block; border:1px solid var(--rule); border-radius:10px; padding:7px 10px; margin:5px 0; font-size:12.5px;
-  background:var(--paper-2);
-}
-.msg.questionnaire .q-option.chosen{ border-color:var(--rouge); background:var(--blush); font-weight:700; }
-.msg.questionnaire .q-meta{ font-size:11px; color:var(--ink-soft); margin-top:8px; }
-.msg.questionnaire .q-waiting{ font-size:11.5px; color:var(--ink-soft); margin-top:6px; font-style:italic; }
-
 .typing{ 
   align-self:flex-start; 
   font-size:11.5px; 
@@ -1538,10 +1525,12 @@
 .sc-name i{color:#b97989;font-style:normal}
 .sc-status-line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px;color:#b36f82}
 .sc-status-line span{color:#718071}
-.sc-mood-line{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#8b7180}
-.sc-mood-line .sc-mood{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:25px;padding:3px 9px;border:1px solid rgba(185,121,137,.22);border-radius:10px;background:rgba(255,255,255,.48);font-size:17px;line-height:1}
-.sc-mood-line>span:first-child{flex:none;white-space:nowrap}
-.sc-mood-line .sc-mood.sc-mood-text{justify-content:flex-start;min-width:0;max-width:100%;font-size:13px;line-height:1.45;text-align:left;word-break:break-all}
+.sc-moyu{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:13px 16px;border:1px solid rgba(255,255,255,.78);border-radius:18px;background:rgba(255,255,255,.62);box-shadow:0 5px 18px rgba(70,80,65,.06);color:#39463d;cursor:pointer}
+.sc-moyu-ico{font-size:24px;line-height:1}
+.sc-moyu-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sc-moyu small{font:700 10px Arial,sans-serif;letter-spacing:2px;color:#788477}
+.sc-moyu strong{font-size:14px;font-weight:600;color:#3f5043;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-moyu>i{font-style:normal;font-size:20px;color:#9aa59b}
 .sc-daynight{display:flex;align-items:center;justify-content:center;gap:13px;margin:4px 0 4px;padding:18px 16px;border:1px solid rgba(255,255,255,.78);border-radius:22px;background:rgba(255,255,255,.62);box-shadow:0 5px 18px rgba(70,80,65,.06);color:#39463d}
 .sc-daynight .sc-dn-icon{font-size:35px;line-height:1}
 .sc-daynight .sc-dn-copy{display:flex;flex-direction:column;gap:4px}
@@ -2620,8 +2609,8 @@ let taDiaryMoods = {};
 let moyuState = {
   enabled: false,
   showDetails: true,   // 是否显示具体信息
-  activities: [],      // 摸鱼活动
-  // 当前这一班：地点 + 上班时长 + 活动时间线
+  activities: [],
+  locations: [],
   currentSession: null, // { id, location, startTime, workMs, records:[{id,text,time}] }
   history: [],          // 已结束的班次
   nextAt: null
@@ -2861,6 +2850,7 @@ init().catch(function(e){ console.error('init 失败', e); });
 /* moyu / 主动消息 / 朋友圈互动 设置的规范化（启动和导入备份后都会调用）*/
 function normalizeLoadedSettings(){
   if(!Array.isArray(moyuState.activities)) moyuState.activities = [];
+  if(!Array.isArray(moyuState.locations)) moyuState.locations = [];
   if(!Array.isArray(moyuState.history)) moyuState.history = [];
   if(moyuState.history.length > 3) moyuState.history = moyuState.history.slice(0,3);
   if(typeof moyuState.showDetails !== 'boolean') moyuState.showDetails = true;
@@ -3841,7 +3831,7 @@ function renderCardsMain(){
       <span class="gcount">${list.length} 条字卡</span>
     </div>
     <div class="head-actions" style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:10px;gap:8px;">
-      ${cardsActiveGroup===CARDS_MOOD_GROUP ? '<span class="del-group-btn" style="opacity:.55;pointer-events:none;">固定分组 · 状态卡片的状态只从这里抽</span>' : `<span class="del-group-btn" onclick="renameGroup('${escAttr(cardsActiveGroup)}')">重命名分组</span>
+      ${cardsActiveGroup===CARDS_MOOD_GROUP ? '<span class="del-group-btn" style="opacity:.55;pointer-events:none;">固定分组</span>' : `<span class="del-group-btn" onclick="renameGroup('${escAttr(cardsActiveGroup)}')">重命名分组</span>
       <span class="del-group-btn" onclick="deleteGroup('${escAttr(cardsActiveGroup)}')">删除分组</span>`}
     </div>`;
   }
@@ -4223,6 +4213,7 @@ function renderChat(preserveScroll, scrollToId){
       const _who = m.from==='user' ? '我' : (chatSettings.companionName || 'TA');
       return `<div id="msg-${m.id}" class="msg-row recalled-tip"><div class="msg recalled">${escapeHtml(m.content || (_who + '撤回了一条消息'))}</div></div>`;
     }
+    if(m.type==='questionnaire') return '';
     const quoteRefHtml = m.quoteOf
       ? `<div class="quote-ref" onclick="jumpToMessage('${m.quoteOf.id}')">${escapeHtml(m.quoteOf.from==='user'?(profile.myName||'我'):chatSettings.companionName)}: ${escapeHtml(m.quoteOf.preview)}</div>` : '';
       const _isGroup = !!(m.from==='bot' && chatSettings.group && chatSettings.group.enabled);
@@ -4311,32 +4302,6 @@ function renderChat(preserveScroll, scrollToId){
         </div>
         <div class="cd-foot"><span class="cd-chip">合计</span><span class="cd-end">¥${Number(m.total||0).toFixed(0)}</span></div>
         <div class="t" style="text-align:${fromMe?'right':'left'};">${(fromMe&&m.read)?'已读':''}</div>
-      </div>`;
-    } else if(m.type==='questionnaire'){
-      const opts = (m.options||[]).map((o,i)=>{
-        const chosen = m.answered && m.chosenOption === o;
-        return `<div class="q-option${chosen?' chosen':''}">${chosen?'✓ ':''}${escapeHtml(o)}</div>`;
-      }).join('');
-      let statusHtml = '';
-      if(m.answered){
-        statusHtml = `<div class="q-meta">已选择 · ${formatMsgTime(m.answerTime||m.time)}</div>`;
-      } else if(m.scheduledReplyAt){
-        if(m.timeMode === 'fast'){
-          statusHtml = `<div class="q-waiting">等待回复中…TA 会在 10 秒内选好</div>`;
-        } else if(m.timeMode === 'slow'){
-          statusHtml = `<div class="q-waiting">等待回复中…TA 会在 10~60 秒内选好</div>`;
-        } else {
-          const eta = new Date(m.scheduledReplyAt).toLocaleString('zh-CN');
-          statusHtml = `<div class="q-waiting">等待回复中…大概 ${eta} 前会选好</div>`;
-        }
-      }
-      bubbleHtml = `<div class="msg questionnaire ${m.from}">
-        ${quoteRefHtml}
-        <div class="q-title">📋 梦向问卷</div>
-        <div class="q-question">${escapeHtml(m.question||'')}</div>
-        ${opts}
-        ${statusHtml}
-        <div class="t"></div>
       </div>`;
     } else if(m.type==='checkin'){
       const ckMine = m.from === 'user';
@@ -4484,7 +4449,6 @@ function buildQuotePreview(m){
   if(m.type==='wish') return '[求购] ' + (m.items||[]).map(x=>x.name||'').join('、');
   if(m.type==='image') return '[图片]';
   if(m.type==='weblink') return '[网页链接]';
-  if(m.type==='questionnaire') return '[问卷] ' + (m.question||'').slice(0,30);
   if(m.type==='checkin') return '[查岗] ' + (m.question||'').slice(0,30);
   if(m.type==='dish') return '[菜品] ' + ((m.dish&&m.dish.n)||'');
 
@@ -5721,7 +5685,7 @@ function openChatSettings(){
       <span>是否显示具体信息</span>
       <div class="switch ${moyuState.showDetails!==false?'on':''}" id="csMoyuDetails" onclick="this.classList.toggle('on')"><div class="dot"></div></div>
     </div>
-    <div class="btn-row" style="margin-top:8px;"><div class="btn outline" onclick="closeOverlay(); openMoyuManagePanel();">🐟 管理摸鱼活动</div></div>
+    <div class="btn-row" style="margin-top:8px;"><div class="btn outline" onclick="closeOverlay(); openMoyuManagePanel();">🐟 管理摸鱼字卡</div></div>
     <div class="box-title" style="margin-top:14px;">聊天背景</div>
     <div class="btn-row">
       <div class="btn outline" onclick="document.getElementById('chatBgFileInput').click()">🖼 更换背景图</div>
@@ -6297,94 +6261,6 @@ async function checkTransferDue(){
     const name = last.receiver || (chatSettings && chatSettings.companionName) || 'TA';
     _flashToast(name + (last.status==='accepted' ? ' 已收下你的转账' : ' 退回了你的转账'), false);
   }catch(e){ console.warn('checkTransferDue', e); }
-}
-
-/* ---- 梦向问卷：写问题 + 选项，发送给TA，TA在1~10分钟内随机选一个回复 ---- */
-var _qTimeMode = 'fast';   // 'fast' = 10 秒内随机；'slow' = 1~6 分钟内随机
-function pickQTime(mode){
-  _qTimeMode = (mode === 'slow') ? 'slow' : 'fast';
-  var fEl = document.getElementById('qTimeFast');
-  var sEl = document.getElementById('qTimeSlow');
-  if(fEl) fEl.classList.toggle('rouge', _qTimeMode === 'fast');
-  if(sEl) sEl.classList.toggle('rouge', _qTimeMode === 'slow');
-}
-function openQuestionnaireComposer(){
-  _qTimeMode = 'fast';   // 每次打开默认选中「10 秒内」
-  openOverlay(`
-    <div class="drawer-head"><h3>📋 梦向问卷</h3><span class="close-x" onclick="closeOverlay()">✕</span></div>
-    <p style="font-size:12px;color:var(--ink-soft);margin:0 0 10px;">写一个问题，给出几个选项。发送后 TA 会在下面选中的回复时间里随机挑一点，选一个选项回复你。</p>
-    <label class="field">问题</label>
-    <textarea id="qQuestion" placeholder="例如：今天想吃什么？" style="min-height:60px;"></textarea>
-    <label class="field">选项（至少 2 个，每行一个）</label>
-    <textarea id="qOptions" placeholder="每行一个选项，例如：&#10;奶茶&#10;咖啡&#10;果汁" style="min-height:90px;"></textarea>
-    <label class="field">回复时间（二选一）</label>
-    <div class="btn-row" id="qTimeRow">
-      <div class="btn rouge" id="qTimeFast" style="flex:1;text-align:center;padding:9px 8px;font-size:12.5px;" onclick="pickQTime('fast')">⚡ 10 秒内回复</div>
-      <div class="btn" id="qTimeSlow" style="flex:1;text-align:center;padding:9px 8px;font-size:12.5px;" onclick="pickQTime('slow')">⏳ 10~60 秒内回复</div>
-    </div>
-    <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">不用再自己拖时间，TA 会在选中的范围内随机挑一点回复</div>
-    <div class="btn-row" style="margin-top:14px;"><div class="btn rouge" onclick="sendQuestionnaire()">发送问卷</div></div>
-  `);
-}
-async function sendQuestionnaire(){
-  const qEl = document.getElementById('qQuestion');
-  const oEl = document.getElementById('qOptions');
-  const question = (qEl && qEl.value || '').trim();
-  const options = (oEl && oEl.value || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-  if(!question){ alert('请填写问题'); return; }
-  if(options.length < 2){ alert('至少需要 2 个选项'); return; }
-  const timeMode = (_qTimeMode === 'slow') ? 'slow' : 'fast';
-  const delayMs = (timeMode === 'slow')
-    ? randomBetween(10 * 1000, 60 * 1000)
-    : randomBetween(1 * 1000, 10 * 1000);
-  const scheduledReplyAt = Date.now() + delayMs;
-  const msg = {
-    id: uid(),
-    from: 'user',
-    type: 'questionnaire',
-    question,
-    options,
-    time: Date.now(),
-    read: false,
-    answered: false,
-    chosenOption: null,
-    answerTime: null,
-    scheduledReplyAt,
-    timeMode
-  };
-  if(quoteTarget){ msg.quoteOf = quoteTarget; clearQuoteTarget(); }
-  chatMessages.push(msg);
-  await recPut('chatMessages', msg);
-  renderChat();
-  closeOverlay();
-  // 精确定时：到点立刻触发，不等轮询；刷新后由轮询兜底
-  setTimeout(function(){ try{ answerQuestionnaire(msg.id); }catch(e){} }, delayMs);
-}
-async function answerQuestionnaire(id){
-  const m = chatMessages.find(x=>x.id===id);
-  if(!m || m.type !== 'questionnaire' || m.answered) return;
-  const opts = m.options || [];
-  if(!opts.length) return;
-  const chosen = opts[Math.floor(Math.random() * opts.length)];
-  m.answered = true;
-  m.chosenOption = chosen;
-  m.answerTime = Date.now();
-  m.read = true;
-  await recPut('chatMessages', m);
-  const replyMsg = {
-    id: uid(),
-    from: 'bot',
-    type: 'text',
-    content: `我选了「${chosen}」`,
-    time: Date.now(),
-    read: true,
-    quoteOf: { id: m.id, from: 'user', preview: '[问卷] ' + (m.question||'').slice(0,30) }
-  };
-  try{ assignGroupSender(replyMsg); }catch(e){}
-  chatMessages.push(replyMsg);
-  await recPut('chatMessages', replyMsg);
-  if(currentView === 'chat'){ renderChat(); }
-  else { chatUnread = true; await sSet('chat-unread', true); renderUnreadDots(); tryBgNotify(notifyNameForMsg(replyMsg)+' 发来消息', '[消息]'); }
 }
 
 var _ckTimeMode = 'fast';
@@ -7774,7 +7650,7 @@ async function clearAppCache(){
 }
 async function resetAll(){
   if(!confirm('确定要清空全部数据吗？这个操作无法撤销。')) return;
-  const keys = ['profile','chat-settings','chat-messages','cards-data','ledger-entries','period-entries','diary-entries','theme-settings','moments-posts','letters','inbox-letters','call-logs','proactive-state','chat-unread','letter-unread','inbox-letter-unread','moments-unread','life-photos','status-pool','today-status','today-status-history','custom-bubble-css','rec-store-migrated-v2','moyu-state','proactive-msg-settings','moment-interact-settings','proactive-letter-settings','splice-cards-enabled','splice-card-settings','mall-state','pet-data','status-card','companion-favorites','moment-events','todo-remind','companion-habits','companion-annivs','bg-settings','companion-room-bg','vinyl-settings','call-session','together-state'];
+  const keys = ['profile','chat-settings','chat-messages','cards-data','ledger-entries','period-entries','diary-entries','theme-settings','moments-posts','letters','inbox-letters','call-logs','proactive-state','chat-unread','letter-unread','inbox-letter-unread','moments-unread','life-photos','status-pool','today-status','today-status-history','custom-bubble-css','rec-store-migrated-v2','moyu-state','proactive-msg-settings','moment-interact-settings','proactive-letter-settings','splice-cards-enabled','splice-card-settings','pet-data','status-card','companion-favorites','moment-events','todo-remind','companion-habits','companion-annivs','bg-settings','companion-room-bg','vinyl-settings','call-session','together-state'];
   // 云端存储（如果有）
   for(const k of keys){
     try{ if(hasCloudStorage()) await window.storage.delete(k, false); }catch(e){}
@@ -7812,7 +7688,7 @@ async function exportBackup(){
   const data = {
     profile, chatSettings, chatMessages: fullChat, cardsData, ledgerEntries, periodEntries,
     diaryEntries, momentsPosts: fullMoments, letters, inboxLetters, callLogs, themeSettings, proactiveState,
-    lifePhotos: fullPhotos, statusPool, todayStatus, todayStatusHistory, customBubbleCSS, moyuState, proactiveMsgSettings, proactiveLetterSettings, momentInteractSettings, spliceCardsEnabled, spliceCardSettings, petData, statusCardData, mallState, choiceGame: (typeof choiceGame!=='undefined' ? choiceGame : null),
+    lifePhotos: fullPhotos, statusPool, todayStatus, todayStatusHistory, customBubbleCSS, moyuState, proactiveMsgSettings, proactiveLetterSettings, momentInteractSettings, spliceCardsEnabled, spliceCardSettings, petData, statusCardData, choiceGame: (typeof choiceGame!=='undefined' ? choiceGame : null),
     todoRemind, companionHabits, companionAnnivs, companionFavorites, ebookLibrary: (typeof ebookLibrary!=='undefined'?ebookLibrary:[]), bgSettings: bgForExport, companionRoomBg: compRoomBg, vinylSettings: vinylForExport, momentEvents,
     exportedAt: Date.now()
   };
@@ -7859,18 +7735,6 @@ function onImportBackupFile(e){
     momentInteractSettings = data.momentInteractSettings || momentInteractSettings;
     if(typeof data.spliceCardsEnabled === 'boolean') spliceCardsEnabled = data.spliceCardsEnabled;
     if(data.spliceCardSettings && typeof data.spliceCardSettings==='object') spliceCardSettings = data.spliceCardSettings;
-    if(data.mallState && typeof data.mallState==='object'){
-      const ms = data.mallState;
-      mallState.gifts = Array.isArray(ms.gifts) ? ms.gifts : [];
-      mallState.ledger = Array.isArray(ms.ledger) ? ms.ledger.filter(r => r && (r.type==='buy' || r.type==='auto')) : [];
-      mallState.customItems = Array.isArray(ms.customItems) ? ms.customItems : [];
-      if(typeof ms.buyProb === 'number') mallState.buyProb = Math.max(0, Math.min(100, ms.buyProb));
-      if(typeof ms.autoBuy === 'boolean') mallState.autoBuy = ms.autoBuy;
-      if(typeof ms.autoBuyMinMin === 'number') mallState.autoBuyMinMin = ms.autoBuyMinMin;
-      if(typeof ms.autoBuyMaxMin === 'number') mallState.autoBuyMaxMin = ms.autoBuyMaxMin;
-      mallState.nextAutoBuyAt = ms.nextAutoBuyAt || null;
-      await sSet('mall-state', mallState);
-    }
 
     normalizeLoadedSettings();
     await sSet('profile', profile);
@@ -8189,72 +8053,66 @@ function applyCustomBubbleCSSToPage(){
 /* ============================================================
    摸鱼小记：活动字卡 + 随机时间线（当前班次 + 历史）
    ============================================================ */
-function renderMoyuHome(){
-  const el = document.getElementById('moyuLatestText');
-  if(!el) return;
-  // 今天的记录 + 进行中班次（可跨 0 点）都要能显示，避免过了午夜就变成「今日无排班」
+function moyuLatest(){
   const today = localDateStr();
   const isToday = (r)=> !!r && r.time != null && localDateStr(new Date(r.time)) === today;
-  const isOngoing = (sess0)=>{
-    return !!sess0 && typeof sess0.startTime === 'number' && typeof sess0.workMs === 'number'
-      && (Date.now() - sess0.startTime) < sess0.workMs;
-  };
-  // 已下班：当前班次已过 workMs 就显示“已下班 · 下班时间”；
-  // 若当前班次已归档清空（照抄 ZY3），则看最近一班（history[0]）是否今天下班。
-  const _offInfo = (sess0)=>{
-    if(!sess0 || typeof sess0.startTime !== 'number' || typeof sess0.workMs !== 'number') return null;
-    if((Date.now() - sess0.startTime) < sess0.workMs) return null;
-    const off = new Date(sess0.startTime + sess0.workMs);
-    const hh = String(off.getHours()).padStart(2,'0');
-    const mm = String(off.getMinutes()).padStart(2,'0');
-    return hh + ':' + mm;
-  };
-  let _off = null;
-  if(moyuState.currentSession){
-    _off = _offInfo(moyuState.currentSession);
-  } else if(Array.isArray(moyuState.history) && moyuState.history[0]){
-    const h0 = moyuState.history[0];
-    // 仅当最近一班下班时间是“今天”时才显示已下班
-    const _o2 = _offInfo(h0);
-    if(_o2 && localDateStr(new Date(h0.startTime + h0.workMs)) === today) _off = _o2;
-  }
-  if(_off){
-    el.textContent = '已下班 · ' + _off;
-    el.style.color = '';
-    return;
-  }
-  let latest = null;
   const sess = moyuState.currentSession;
-  // 进行中的班次（含昨晚开班、过了 0 点仍在上）：直接取最新一条，不要求记录时间是「今天」
-  if(sess && isOngoing(sess) && Array.isArray(sess.records) && sess.records.length){
+  const hist = Array.isArray(moyuState.history) ? moyuState.history : [];
+  const offTime = (x)=>{
+    if(!x || typeof x.startTime !== 'number' || typeof x.workMs !== 'number') return null;
+    if((Date.now() - x.startTime) < x.workMs) return null;
+    const d = new Date(x.startTime + x.workMs);
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  };
+  let off = null;
+  if(sess){
+    off = offTime(sess);
+  } else if(hist[0]){
+    const o = offTime(hist[0]);
+    if(o && localDateStr(new Date(hist[0].startTime + hist[0].workMs)) === today) off = o;
+  }
+  if(off) return { text:'已下班 · ' + off, muted:false, loc:'' };
+  let latest = null, owner = null;
+  const ongoing = !!sess && typeof sess.startTime === 'number' && typeof sess.workMs === 'number'
+    && (Date.now() - sess.startTime) < sess.workMs;
+  if(ongoing && Array.isArray(sess.records) && sess.records.length){
     latest = sess.records[sess.records.length - 1];
+    owner = sess;
   }
-  if(!latest && sess && Array.isArray(sess.records)){
-    for(let i=sess.records.length-1;i>=0;i--){ if(isToday(sess.records[i])){ latest = sess.records[i]; break; } }
-  }
-  if(!latest && Array.isArray(moyuState.history)){
-    for(let i=0;i<moyuState.history.length && !latest;i++){
-      const h = moyuState.history[i];
-      if(h && Array.isArray(h.records)){
-        for(let j=h.records.length-1;j>=0;j--){ if(isToday(h.records[j])){ latest = h.records[j]; break; } }
-      }
+  const scan = (x)=>{
+    if(latest || !x || !Array.isArray(x.records)) return;
+    for(let i=x.records.length-1;i>=0;i--){
+      if(isToday(x.records[i])){ latest = x.records[i]; owner = x; return; }
     }
+  };
+  scan(sess);
+  hist.forEach(scan);
+  if(latest && latest.text) return { text:latest.text, muted:false, loc:(owner && owner.location) || '' };
+  return { text:'今日无排班', muted:true, loc:'' };
+}
+function moyuLatestLine(){
+  const r = moyuLatest();
+  return r.loc ? r.loc + ' · ' + r.text : r.text;
+}
+function renderMoyuHome(){
+  const r = moyuLatest();
+  const el = document.getElementById('moyuLatestText');
+  if(el){
+    el.textContent = r.text;
+    el.style.color = r.muted ? 'var(--ink-soft)' : '';
   }
-  if(!latest && Array.isArray(moyuState.records)){
-    for(let i=moyuState.records.length-1;i>=0;i--){ if(isToday(moyuState.records[i])){ latest = moyuState.records[i]; break; } }
-  }
-  if(latest && latest.text){
-    el.textContent = latest.text;
-    el.style.color = '';
-  } else {
-    el.textContent = '今日无排班';
-    el.style.color = 'var(--ink-soft)';
-  }
+  const sc = document.getElementById('scMoyuText');
+  if(sc) sc.textContent = r.loc ? r.loc + ' · ' + r.text : r.text;
 }
 function pickMoyuActivity(){
   const acts = moyuState.activities || [];
   if(!acts.length) return null;
   return acts[Math.floor(Math.random()*acts.length)];
+}
+function pickMoyuLocation(){
+  const locs = moyuState.locations || [];
+  if(!locs.length) return '';
+  return locs[Math.floor(Math.random()*locs.length)];
 }
 function formatDurationShort(ms){
   const h = Math.floor(ms/3600000);
@@ -8277,7 +8135,7 @@ function archiveMoyuSession(sess){
   if(moyuState.history.length > MOYU_HISTORY_MAX) moyuState.history = moyuState.history.slice(0, MOYU_HISTORY_MAX);
 }
 function scheduleNextMoyu(){
-  let interval = (10 + Math.floor(Math.random()*26))*60*1000;
+  let interval = (10 + Math.floor(Math.random()*66))*60*1000;
   // 照抄 ZY3：不超过本班下班时间
   const sess = moyuState.currentSession;
   if(sess && typeof sess.startTime === 'number' && typeof sess.workMs === 'number'){
@@ -8299,6 +8157,7 @@ async function startMoyuSession(){
   const workMs = Math.floor(Math.random()*8*60*60*1000);
   moyuState.currentSession = {
     id: uid(),
+    location: pickMoyuLocation(),
     startTime: Date.now(),
     workMs,
     records: []
@@ -8424,7 +8283,7 @@ function renderSessionCard(sess, isCurrent, histIndex){
       <div style="font-family:'Songti SC', STSong, SimSun, 'Noto Serif CJK SC', serif;font-weight:700;font-size:15px;">🐟 ${startStr} 开班</div>
       <span class="stamp-tag" style="transform:none;">🕐 ${badge}</span>
     </div>
-    <div style="font-size:11.5px;color:var(--ink-soft);margin-top:6px;">📅 ${dateStr}</div>
+    <div style="font-size:11.5px;color:var(--ink-soft);margin-top:6px;">📅 ${dateStr}${sess.location ? ' · 📍 ' + escapeHtml(sess.location) : ''}</div>
     ${isCurrent ? `<div style="margin-top:10px;padding:8px 10px;background:var(--blush);border:1px solid var(--rule);font-size:12.5px;text-align:center;">⏳ ${formatRemain(remain)}</div>` : ''}
     ${recordsHtml}
     ${isCurrent
@@ -8514,7 +8373,12 @@ function openMoyuManagePanel(){
   renderMoyuManageBody();
 }
 let _moyuGroupFilter = '';
-function moyuCardKey(){ return 'activities'; }
+function moyuCardKey(){ return _moyuManageTab === 'locations' ? 'locations' : 'activities'; }
+function setMoyuManageTab(t){
+  _moyuManageTab = t === 'locations' ? 'locations' : 'activities';
+  _moyuGroupFilter = '';
+  renderMoyuManageBody();
+}
 function moyuGroupStore(key){
   if(!moyuState.cardGroups || typeof moyuState.cardGroups !== 'object') moyuState.cardGroups = {};
   if(!moyuState.cardGroups[key] || typeof moyuState.cardGroups[key] !== 'object') moyuState.cardGroups[key] = { names:[], map:{} };
@@ -8599,7 +8463,8 @@ function renderMoyuManageBody(){
   const list = moyuState[key] || [];
   const g = moyuGroupStore(key);
   if(_moyuGroupFilter && _moyuGroupFilter !== '__none' && !g.names.includes(_moyuGroupFilter)) _moyuGroupFilter = '';
-  const label = '摸鱼活动';
+  const isLoc = key === 'locations';
+  const label = isLoc ? '摸鱼地点' : '摸鱼活动';
   const groupOf = (t)=> (g.map[t] && g.names.includes(g.map[t])) ? g.map[t] : '';
   const shown = list.map((t,i)=>({t,i})).filter(o=>{
     if(!_moyuGroupFilter) return true;
@@ -8613,12 +8478,13 @@ function renderMoyuManageBody(){
     + g.names.map((n,idx)=>chip(escapeHtml(n) + ' ' + list.filter(t=>groupOf(t)===n).length, _moyuGroupFilter === n, idx)).join('')
     + `<div class="btn outline" style="padding:6px 12px;font-size:12.5px;" onclick="newMoyuGroup()">＋ 分组</div>`;
   const inGroup = _moyuGroupFilter && _moyuGroupFilter !== '__none';
-  body.innerHTML = `
+  const tabs = `<div class="btn-row" style="margin-bottom:10px;"><div class="btn${isLoc?' outline':''}" onclick="setMoyuManageTab('activities')">活动字卡</div><div class="btn${isLoc?'':' outline'}" onclick="setMoyuManageTab('locations')">地点字卡</div></div>`;
+  body.innerHTML = tabs + `
     <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;">当前「${label}」共 ${list.length} 条。点字卡可以移到别的分组。</div>
     <div class="btn-row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px;">${chips}</div>
     ${inGroup ? `<div class="btn-row" style="margin-bottom:8px;"><div class="btn outline" style="padding:6px 12px;font-size:12.5px;" onclick="renameMoyuGroup()">改名</div><div class="btn outline" style="padding:6px 12px;font-size:12.5px;" onclick="deleteMoyuGroup()">删除分组</div></div>` : ''}
     <label class="field">批量添加（每行一条${inGroup ? '，会加入当前分组' : ''}）</label>
-    <textarea id="moyuBulkInput" placeholder="超市扫荡&#10;陪你&#10;边工作边想你" style="min-height:80px;"></textarea>
+    <textarea id="moyuBulkInput" placeholder="${isLoc ? '公司&#10;咖啡店&#10;图书馆' : '超市扫荡&#10;陪你&#10;边工作边想你'}" style="min-height:80px;"></textarea>
     <div class="btn-row">
       <div class="btn" onclick="addMoyuBulk()">添加</div>
       <div class="btn outline" onclick="document.getElementById('moyuFileInput').click()">📁 导入文件</div>
@@ -8638,7 +8504,7 @@ async function addMoyuBulk(){
   if(!raw) return;
   const lines = raw.value.split('\n').map(l=>l.trim()).filter(Boolean);
   if(!lines.length) return;
-  const key = 'activities';
+  const key = moyuCardKey();
   if(!moyuState[key]) moyuState[key] = [];
   lines.forEach(l=>moyuAddCard(key, l));
   raw.value = '';
@@ -8650,7 +8516,7 @@ async function addMoyuSingle(){
   if(!inp) return;
   const val = inp.value.trim();
   if(!val) return;
-  const key = 'activities';
+  const key = moyuCardKey();
   if(!moyuState[key]) moyuState[key] = [];
   moyuAddCard(key, val);
   inp.value = '';
@@ -8658,7 +8524,7 @@ async function addMoyuSingle(){
   renderMoyuManageBody();
 }
 async function deleteMoyuItem(i){
-  const key = 'activities';
+  const key = moyuCardKey();
   if(!moyuState[key]) return;
   const removed = moyuState[key].splice(i, 1)[0];
   const gs = moyuGroupStore(key);
@@ -8675,14 +8541,14 @@ function onMoyuFile(e){
       const parsed = JSON.parse(reader.result);
       if(Array.isArray(parsed)) lines = parsed.map(x=> typeof x==='string'?x:(x&&(x.text||x.content||''))).filter(Boolean);
       else if(parsed && typeof parsed==='object'){
-        const arr = parsed.items || parsed.list || parsed.cards || parsed[_moyuManageTab] || [];
+        const arr = parsed.items || parsed.list || parsed.cards || parsed[moyuCardKey()] || [];
         if(Array.isArray(arr)) lines = arr.map(x=> typeof x==='string'?x:(x&&(x.text||x.content||''))).filter(Boolean);
       }
     }catch(err){
       lines = String(reader.result).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
     }
     if(!lines.length){ alert('没有识别到内容'); return; }
-    const key = 'activities';
+    const key = moyuCardKey();
     if(!moyuState[key]) moyuState[key] = [];
     lines.forEach(l=>moyuAddCard(key, l));
     await sSet('moyu-state', moyuState);
@@ -9626,7 +9492,6 @@ function openChatFunctionPanel(){
     '<div class="drawer-head"><h3>✨ 功能</h3><span class="close-x" onclick="closeOverlay()">✕</span></div>'+
     '<p style="font-size:12px;color:var(--ink-soft);margin:0 0 10px;">一起听 / 学 / 睡 / 玩游戏可以互相邀请；发出后，对方会按「传讯设置」里的回复时长随机回应（约 80% 接受）。</p>'+
     '<div class="fn-panel-grid">'+
-      '<div class="fn-panel-item" onclick="closeOverlay(); openQuestionnaireComposer();"><div class="fn-panel-icon">📋</div><div class="fn-panel-label">梦向问卷</div></div>'+
       '<div class="fn-panel-item" onclick="closeOverlay(); openCheckinComposer();"><div class="fn-panel-icon">📍</div><div class="fn-panel-label">查岗</div></div>'+
       '<div class="fn-panel-item" onclick="closeOverlay(); openGesturePicker();"><div class="fn-panel-icon">👋</div><div class="fn-panel-label">小动作</div></div>'+
       '<div class="fn-panel-item" onclick="closeOverlay(); openWebLinkComposer();"><div class="fn-panel-icon">🔗</div><div class="fn-panel-label">网页链接</div></div>'+
@@ -11959,7 +11824,6 @@ function gmThinking(){ gmMsg(gmName()+' 思考中…'); }
 
 /* ---- 烹饪 + 冰箱 ---- */
 const COOK_Q = ['成功','有点糊','翻车'];
-const COOK_QE = ['✨','😅','💥'];
 const COOK_FRIDGE_MAX = 6;
 const COOK_DISHES = [
   { n:'番茄炒蛋', e:'🍅', s:[{t:'切番茄',i:'🍅',k:'board'},{t:'打蛋',i:'🥚',k:'bowl'},{t:'下锅翻炒',i:'🍅🥚',k:'pan'},{t:'加盐',i:'🧂',k:'season'}] },
@@ -15356,25 +15220,6 @@ function scStatusLabel(){
     return (SC_STATES[st.kind] || SC_STATES.online).label;
   }catch(e){ return '在线'; }
 }
-function scMoodPool(){
-  const g = cardsData && cardsData.groups && cardsData.groups[CARDS_MOOD_GROUP];
-  if(!Array.isArray(g)) return [];
-  return g.map(x=>String(x).trim()).filter(x=>x && !isGestureCard(x));
-}
-function scMoodValue(){
-  const c = statusCardData;
-  const now = Date.now();
-  const pool = scMoodPool();
-  if(!pool.length) return null;
-  const m = c.mood;
-  if(m && typeof m.text==='string' && pool.includes(m.text) && now < m.nextAt) return m.text;
-  const prev = m && m.text;
-  const choices = pool.length>1 ? pool.filter(x=>x!==prev) : pool;
-  const text = choices[Math.floor(Math.random()*choices.length)];
-  c.mood = { text, nextAt: now + Math.random()*3*3600000 };
-  saveStatusCard();
-  return text;
-}
 function scTier(v){ return SC_TIERS.find(t=>v >= t.min) || SC_TIERS[SC_TIERS.length-1]; }
 
 async function openStatusCard(){
@@ -15402,11 +15247,6 @@ function renderStatusCard(){
   const av = (typeof profile!=='undefined' && profile.avatar && String(profile.avatar).startsWith('data:'))
     ? '<img src="'+profile.avatar+'" alt="">'
     : '<span>'+escapeHtml((typeof profile!=='undefined' && profile.avatar) || '🌙')+'</span>';
-  const mood = (typeof taMoodFor==='function') ? taMoodFor(todayKey()) : null;
-  const moodText = scMoodValue();
-  const moodBadge = moodText
-    ? '<span class="sc-mood sc-mood-text">'+escapeHtml(moodText)+'</span>'
-    : ((mood && mood.mood) ? '<span class="sc-mood">'+escapeHtml(mood.mood)+'</span>' : '');
   root.innerHTML = `
     <div class="sc-card">
       <div class="sc-x" onclick="closeStatusCard()">×</div>
@@ -15418,8 +15258,12 @@ function renderStatusCard(){
           <div class="sc-en">RIGHT NOW</div>
           <div class="sc-name">${escapeHtml(name)} <i>✦</i></div>
           <div class="sc-status-line"><b>● ${kd.label}</b></div>
-          ${moodBadge ? `<div class="sc-mood-line"><span>状态</span>${moodBadge}</div>` : ''}
         </div>
+      </div>
+      <div class="sc-moyu" onclick="openMoyuNotePanel()">
+        <span class="sc-moyu-ico">🐟</span>
+        <span class="sc-moyu-copy"><small>MOYU · 摸鱼小记</small><strong id="scMoyuText">${escapeHtml(moyuLatestLine())}</strong></span>
+        <i>›</i>
       </div>
       <div class="sc-conn">
         <div class="sc-conn-l">连接强度 · LINK STRENGTH</div>
@@ -15481,17 +15325,7 @@ function myMoodBlockHtml(){
 sGet('ta-daily-mood', null).then(r=>{ taMoodRec = r; if(document.getElementById('scRoot')) renderStatusCard(); }).catch(()=>{});
 loadStatusCard();
 setInterval(()=>{ try{ const label=scStatusLabel(); const el=document.getElementById('chatCStat'); if(el && currentView==='chat') el.textContent=label; }catch(e){} }, 30000);
-setInterval(()=>{ try{ scMoodValue(); cookResolvePending(); taMoodTick(); }catch(e){} }, 30000);
-
-
-/* 商场功能已移除 */
-let mallState = { gifts:[], ledger:[], customItems:[], cart:[] };
-async function loadMallState(){ return mallState; }
-async function saveMallState(){}
-function renderMall(){}
-async function checkMallAutoBuy(){}
-async function checkMallCartPick(){}
-async function checkMallReq(){}
+setInterval(()=>{ try{ cookResolvePending(); taMoodTick(); }catch(e){} }, 30000);
 
 
 </script>
@@ -15925,7 +15759,6 @@ html:has(#view-home:not(.hidden)) .shell{min-height:0!important;height:100dvh;pa
 .sc-row-m strong{display:block;font-size:20px;font-weight:600;letter-spacing:1px;}
 .sc-row-m em{display:block;font-style:normal;font-size:12px;color:var(--ink-soft);margin-top:2px;line-height:1.45;}
 .sc-tile{width:84px;height:68px;border-radius:14px;background:linear-gradient(135deg,#efe1d8,#e2cdc2);display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0;}
-.sc-mood{display:inline-block;margin-left:8px;padding:0 9px;border-radius:999px;background:rgba(233,207,199,.5);font-size:16px;font-weight:400;vertical-align:2px;}
 
 
 .gm{background:radial-gradient(120% 70% at 50% 0%,#fff3ef 0%,var(--paper) 55%,#f6e9e4 100%);padding:14px 14px 28px;}
@@ -16536,13 +16369,6 @@ function downloadEbookOriginal(data, filename){
     if(typeof data!=='string')setTimeout(()=>URL.revokeObjectURL(url),10000);
   }catch(err){alert('原文件下载失败，请返回书架后重试。');}
 }
-function decodeEbookDataUrlText(data){
-  try{
-    const raw=atob(String(data).split(',')[1]||'');
-    const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
-    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-  }catch(e){return null;}
-}
 function looksLikeReadableText(text){
   if(typeof text!=='string'||!text.length)return false;
   let odd=0, sample=text.slice(0,12000);
@@ -16587,12 +16413,6 @@ function ebookDecodeBytes(bytes){
     catch(e2){text=new TextDecoder('utf-8').decode(bytes);}
   }
   return text.replace(/^\uFEFF/,'');
-}
-function ebookDecodeDataUrl(data){
-  const raw=atob(String(data).split(',')[1]||'');
-  const bytes=new Uint8Array(raw.length);
-  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-  return ebookDecodeBytes(bytes);
 }
 async function ebookBlobText(blob){
   return ebookDecodeBytes(new Uint8Array(await blob.arrayBuffer()));
@@ -17272,10 +17092,6 @@ async function erSaveAnnotations(list){
   if(!ER)return;
   try{await sSet(erAnnotationKey(),list);}catch(e){ebookToast('批注保存失败，请检查本地存储空间');}
 }
-function erSelectionText(){
-  const sel=window.getSelection&&window.getSelection();
-  return sel&&String(sel.toString()).trim()?String(sel.toString()).trim():'';
-}
 function erClearSelection(){
   try{const s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges();}catch(e){}
   try{if(ER&&ER.rendition&&ER.rendition.getContents)ER.rendition.getContents().forEach(c=>{try{c.window.getSelection().removeAllRanges();}catch(e){}});}catch(e){}
@@ -17499,18 +17315,6 @@ function erTextRangeOffsets(range,container){
     const picked=range.toString().length;
     return {start,end:start+picked,unit:ER.ui};
   }catch(e){return null;}
-}
-function erRangeFromTextOffsets(container,start,end){
-  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
-  let node,at=0,startNode=null,startOff=0,endNode=null,endOff=0;
-  while((node=walker.nextNode())){
-    const next=at+node.nodeValue.length;
-    if(!startNode&&start>=at&&start<=next){startNode=node;startOff=start-at;}
-    if(end>=at&&end<=next){endNode=node;endOff=end-at;break;}
-    at=next;
-  }
-  if(!startNode||!endNode)return null;
-  const r=document.createRange();r.setStart(startNode,startOff);r.setEnd(endNode,endOff);return r;
 }
 function erWrapTextRange(container,start,end,id,cls){
   const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT),nodes=[];
