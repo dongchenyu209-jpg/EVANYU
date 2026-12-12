@@ -4748,11 +4748,11 @@ function syncTypingIndicatorDOM(scrollAfter){
 }
 
 /* ---- 字卡自由挑选：不按用户说了什么去限定分组或回复内容，只在全部字卡里随机挑一条 ---- */
-function getRandomCardText(){
+function getRandomCardText(includeFixed){
   const groups = cardsData.groups||{};
   const groupNames = Object.keys(groups);
   let pool = [];
-  groupNames.filter(g=>g!==CARDS_LOC_GROUP).forEach(g=> (groups[g]||[]).forEach(card=>{ if(!isGestureCard(card)) pool.push({group:g, card}); })); // 旧的动作卡不参与抽选
+  groupNames.filter(g=>includeFixed || !isFixedCardGroup(g)).forEach(g=> (groups[g]||[]).forEach(card=>{ if(!isGestureCard(card)) pool.push({group:g, card}); })); // 旧的动作卡不参与抽选
   if(pool.length===0) return null;
   const idx = Math.floor(Math.random()*pool.length);
   return pool[idx].card;
@@ -4790,7 +4790,7 @@ function displayCardText(text){
 function getTextCardPool(){
   const groups = cardsData.groups||{};
   let pool = [];
-  Object.keys(groups).filter(g=>g!==CARDS_LOC_GROUP).forEach(g=> (groups[g]||[]).forEach(card=>{
+  Object.keys(groups).filter(g=>!isFixedCardGroup(g)).forEach(g=> (groups[g]||[]).forEach(card=>{
     if(!isGestureCard(card)) pool.push(card);
   }));
   return pool;
@@ -6648,7 +6648,7 @@ async function checkMomentEvents(){
       const doComment = e.action==='comment' || e.type==='comment';
       if(doLike) post.liked = true;
       if(doComment){
-        const c = getRandomCardText();
+        const c = getRandomCardText(true);
         const pool = getStickerList('ta').filter(x=>x && x.value);
         const st = pool.length && Math.random()<0.20 ? pool[Math.floor(Math.random()*pool.length)].value : null;
         if(c || st){ post.comment = c || ''; post.commentSticker = st; post.commented = true; }
@@ -6657,7 +6657,7 @@ async function checkMomentEvents(){
       changed = true;
     } else if(e.type==='commentReply'){
       // TA 回复我在朋友圈的评论：写入回复并标记未读红点
-      const reply = getRandomCardText();
+      const reply = getRandomCardText(true);
       const pool = getStickerList('ta').filter(x=>x && x.value);
       const st = pool.length && Math.random()<0.20 ? pool[Math.floor(Math.random()*pool.length)].value : null;
       if(reply || st){
@@ -6690,7 +6690,7 @@ async function sendProactiveMoment(){
   const cMax = Math.max(cMin, Number(momentInteractSettings.cardMax) || 2);
   const lineCount = cMin + Math.floor(Math.random()*(cMax-cMin+1));
   const lines = [];
-  for(let i=0;i<lineCount;i++){ const c = getRandomCardText(); if(c) lines.push(c); }
+  for(let i=0;i<lineCount;i++){ const c = getRandomCardText(true); if(c) lines.push(c); }
   if(lines.length===0) return;
   const taPool = getStickerList('ta').filter(x=>x && x.value);
   let taStickers = [];
