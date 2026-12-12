@@ -1525,12 +1525,14 @@
 .sc-name i{color:#b97989;font-style:normal}
 .sc-status-line{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px;color:#b36f82}
 .sc-status-line span{color:#718071}
-.sc-moyu{display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:13px 16px;border:1px solid rgba(255,255,255,.78);border-radius:18px;background:rgba(255,255,255,.62);box-shadow:0 5px 18px rgba(70,80,65,.06);color:#39463d;cursor:pointer}
-.sc-moyu-ico{font-size:24px;line-height:1}
-.sc-moyu-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.sc-moyu small{font:700 10px Arial,sans-serif;letter-spacing:2px;color:#788477}
-.sc-moyu strong{font-size:14px;font-weight:600;color:#3f5043;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc-moyu>i{font-style:normal;font-size:20px;color:#9aa59b}
+.sc-state{margin:4px 0 12px;padding:12px 16px 13px;border:1px solid rgba(255,255,255,.78);border-radius:18px;background:rgba(255,255,255,.62);box-shadow:0 5px 18px rgba(70,80,65,.06);color:#39463d}
+.sc-state-row{display:flex;align-items:center;gap:12px;padding:3px 0;font-size:14px}
+.sc-state-row span{flex:none;min-width:30px;font-size:12px;color:#788477}
+.sc-state-row b{flex:1;min-width:0;font-weight:600;color:#3f5043;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-state-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.sc-state-hint{flex:1;min-width:0;font-size:11px;color:#9aa59b}
+.sc-state-btn{flex:none;padding:7px 18px;border:0;border-radius:999px;background:#3f5043;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.sc-state-btn:disabled{background:#b7c0b8;cursor:default}
 .sc-daynight{display:flex;align-items:center;justify-content:center;gap:13px;margin:4px 0 4px;padding:18px 16px;border:1px solid rgba(255,255,255,.78);border-radius:22px;background:rgba(255,255,255,.62);box-shadow:0 5px 18px rgba(70,80,65,.06);color:#39463d}
 .sc-daynight .sc-dn-icon{font-size:35px;line-height:1}
 .sc-daynight .sc-dn-copy{display:flex;flex-direction:column;gap:4px}
@@ -1740,13 +1742,6 @@
       </div>
       <div class="search-results" id="searchResults"></div>
 
-      <div class="h2-card h2-status">
-        <div class="h2-half" onclick="openMoyuNotePanel()">
-          <span class="h2-bubble home-svg-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c4.400 0 8 2.700 8 6.200S16.400 17.400 12 17.400c-.9 0-1.700-.1-2.500-.3L5.500 19l1-3.200C5 14.700 4 13 4 11.200 4 7.700 7.600 5 12 5Z"/><path d="M9 11.500h.01M12 11.500h.01M15 11.500h.01"/></svg></span>
-          <div class="h2-txt"><b id="moyuLatestText"></b><small>摸鱼小记</small></div>
-          <span class="h2-arrow">›</span>
-        </div>
-      </div>
 
       <div class="h2-cols h2-squares">
         <div class="h2-card h2-sq h2-habit" id="habitCard">
@@ -2180,17 +2175,6 @@
     <div class="mb-panel" id="mailboxBody"></div>
   </section>
 
-  <!-- ============ MOYU 摸鱼小记 ============ -->
-  <section id="view-moyu" class="view hidden">
-    <div class="view-head"><div class="icon-btn" onclick="go(_moyuBack)">←</div><h2>摸鱼小记</h2></div>
-    <div class="btn-row" style="margin-bottom:10px;">
-      <div class="btn" id="moyuTabCurrent" onclick="switchMoyuNoteTab('today')">今天</div>
-      <div class="btn outline" id="moyuTabHistory" onclick="switchMoyuNoteTab('history')">记录</div>
-      <div class="btn outline" onclick="openMoyuManagePanel()">管理字卡</div>
-    </div>
-    <div id="moyuNoteBody" style="padding-bottom:90px;"></div>
-  </section>
-
   <!-- ============ PET 宠物 ============ -->
   <section id="view-pet" class="view hidden">
     <div class="view-head"><div class="icon-btn" onclick="go('home')">←</div><h2>我们的宠物</h2><div class="icon-btn" style="margin-left:auto;" onclick="petUI.page='list';renderPet()">⌂</div></div>
@@ -2566,10 +2550,13 @@ let chatMessages = [];
 let cardsData = { groups:{} };
 const CARDS_MOOD_GROUP = '状态';
 const CARDS_MOOD_GROUP_OLD = '心情状态';
+const CARDS_LOC_GROUP = '地点';
+function isFixedCardGroup(g){ return g===CARDS_MOOD_GROUP || g===CARDS_LOC_GROUP; }
 function ensureMoodGroup(){
   if(!cardsData || typeof cardsData!=='object') cardsData = {groups:{}};
   if(!cardsData.groups || typeof cardsData.groups!=='object') cardsData.groups = {};
   if(!Array.isArray(cardsData.groups[CARDS_MOOD_GROUP])) cardsData.groups[CARDS_MOOD_GROUP] = [];
+  if(!Array.isArray(cardsData.groups[CARDS_LOC_GROUP])) cardsData.groups[CARDS_LOC_GROUP] = [];
   if(Array.isArray(cardsData.groups[CARDS_MOOD_GROUP_OLD])){
     const cur = cardsData.groups[CARDS_MOOD_GROUP];
     cardsData.groups[CARDS_MOOD_GROUP_OLD].forEach(c=>{ if(!cur.includes(c)) cur.push(c); });
@@ -2605,16 +2592,6 @@ const TA_MOOD_DEFAULTS = [
 ];
 let taMoodPool = [];
 let taDiaryMoods = {};
-// 摸鱼：活动字卡 + 自动生成的时间线记录
-let moyuState = {
-  enabled: false,
-  showDetails: true,   // 是否显示具体信息
-  activities: [],
-  locations: [],
-  currentSession: null, // { id, location, startTime, workMs, records:[{id,text,time}] }
-  history: [],          // 已结束的班次
-  nextAt: null
-};
 // 主动消息：开关 + 最短(分钟)/最长(分钟) 区间随机
 let proactiveMsgSettings = { enabled: true, minSeconds: 60, intervalMinutes: 60, maxCount: 3 }; // love 原版：最短秒～最长分 区间随机；maxCount=主动连发上限
 // 朋友圈互动概率（0~100）与主动发朋友圈最短(分钟)/最长(天) 区间，均可在传讯设置里调节
@@ -2750,7 +2727,7 @@ async function init(){
     sGet('status-pool', []),
     sGet('today-status', null),
     sGet('today-status-history', []),
-    sGet('moyu-state', moyuState),
+    sGet('moyu-state', null),
     sGet('proactive-msg-settings', proactiveMsgSettings),
     sGet('moment-interact-settings', momentInteractSettings),
     sGet('proactive-letter-settings', proactiveLetterSettings),
@@ -2780,7 +2757,15 @@ async function init(){
   statusPool = Array.isArray(_statusPool) ? _statusPool : [];
   todayStatus = _todayStatus;
   todayStatusHistory = _todayStatusHistory || [];
-  moyuState = (_moyuState && typeof _moyuState==='object') ? _moyuState : moyuState;
+  if(_moyuState && Array.isArray(_moyuState.locations) && _moyuState.locations.length){
+    ensureMoodGroup();
+    _moyuState.locations.forEach(x=>{
+      const t = String(x).trim();
+      if(t && !cardsData.groups[CARDS_LOC_GROUP].includes(t)) cardsData.groups[CARDS_LOC_GROUP].push(t);
+    });
+    sSet('cards-data', cardsData);
+    sSet('moyu-state', {});
+  }
   proactiveMsgSettings = (_proactiveMsgSettings && typeof _proactiveMsgSettings==='object') ? _proactiveMsgSettings : proactiveMsgSettings;
   momentInteractSettings = (_momentInteractSettings && typeof _momentInteractSettings==='object') ? _momentInteractSettings : momentInteractSettings;
   proactiveLetterSettings = (_proactiveLetterSettings && typeof _proactiveLetterSettings==='object') ? _proactiveLetterSettings : proactiveLetterSettings;
@@ -2815,7 +2800,6 @@ async function init(){
 
   // 首页轻量补渲染
   try{ ensureTodayStatus(); }catch(e){ console.warn(e); }
-  renderMoyuHome();
   renderUnreadDots();
 
   // ---- 阶段 3：延后挂定时器 / 回信恢复，不挡首屏 ----
@@ -2829,7 +2813,6 @@ async function init(){
     ensureProactiveSchedule();
     armAllProactiveTimers();
     checkMomentEvents();
-    resumeMoyuSchedule();
     resumePendingInviteReplies();
     try{ checkTransferDue(); }catch(e){}
     try{ checkCheckinDue(); }catch(e){}
@@ -2841,27 +2824,13 @@ async function init(){
     resumePendingProBurst().catch(function(e){ console.warn('resumePendingProBurst fail', e); });
   });
   setInterval(checkMomentEvents, 20000);
-  setInterval(function(){ checkMoyuTick(); renderMoyuHome(); }, 20000);
   const periodEl = document.getElementById('periodDate');
   if(periodEl) try{ periodEl.value = localDateStr(); }catch(e){}
 }
 init().catch(function(e){ console.error('init 失败', e); });
 
-/* moyu / 主动消息 / 朋友圈互动 设置的规范化（启动和导入备份后都会调用）*/
+/* 主动消息 / 朋友圈互动 设置的规范化（启动和导入备份后都会调用）*/
 function normalizeLoadedSettings(){
-  if(!Array.isArray(moyuState.activities)) moyuState.activities = [];
-  if(!Array.isArray(moyuState.locations)) moyuState.locations = [];
-  if(!Array.isArray(moyuState.history)) moyuState.history = [];
-  if(moyuState.history.length > 3) moyuState.history = moyuState.history.slice(0,3);
-  if(typeof moyuState.showDetails !== 'boolean') moyuState.showDetails = true;
-  if(typeof moyuState.enabled !== 'boolean') moyuState.enabled = false;
-  if(Array.isArray(moyuState.records) && moyuState.records.length && !moyuState.currentSession){
-    moyuState.currentSession = {
-      id: uid(), location: '未知地点', startTime: moyuState.records[moyuState.records.length-1].time,
-      workMs: 4*3600*1000, records: moyuState.records.slice().reverse()
-    };
-    delete moyuState.records;
-  }
   {
     let iv = Number(proactiveMsgSettings.intervalMinutes);
     if(!Number.isFinite(iv)){
@@ -2930,7 +2899,7 @@ function normalizeLoadedSettings(){
 /* ============================================================
    NAV
    ============================================================ */
-const VIEW_TITLES = { home:'EVAN', chat:'传讯', cards:'字卡', ledger:'记账', period:'月经', favs:'收藏', anniv:'纪念日', settings:'设置', diary:'日记', beautify:'美化', moments:'朋友圈', mailbox:'信箱', calls:'通话', pet:'宠物', moyu:'摸鱼小记' };
+const VIEW_TITLES = { home:'EVAN', chat:'传讯', cards:'字卡', ledger:'记账', period:'月经', favs:'收藏', anniv:'纪念日', settings:'设置', diary:'日记', beautify:'美化', moments:'朋友圈', mailbox:'信箱', calls:'通话', pet:'宠物', };
 function go(name){
   if(name==='mall' || name==='diary' || name==='lifephotos') name = 'home';
   if(name==='beautify') name = 'settings'; // 美化已并入设置
@@ -3764,7 +3733,7 @@ function renderCardsStrip(){
   const el = document.getElementById('cardsGroupStrip');
   if(!el) return;
   const groups = Object.keys(cardsData.groups||{});
-  if(!cardsActiveGroup || !groups.includes(cardsActiveGroup)) cardsActiveGroup = groups.find(g=>g!==CARDS_MOOD_GROUP) || null;
+  if(!cardsActiveGroup || !groups.includes(cardsActiveGroup)) cardsActiveGroup = groups.find(g=>!isFixedCardGroup(g)) || null;
   const head = `<div class="cards-sidebar-head"><span>字卡分组</span></div>`;
   if(groups.length===0){
     el.innerHTML = head + `<div class="group-chip add-chip" onclick="openAddGroupOverlay()"><span>新分:</span><span class="plus">+</span></div>`;
@@ -3831,7 +3800,7 @@ function renderCardsMain(){
       <span class="gcount">${list.length} 条字卡</span>
     </div>
     <div class="head-actions" style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:10px;gap:8px;">
-      ${cardsActiveGroup===CARDS_MOOD_GROUP ? '<span class="del-group-btn" style="opacity:.55;pointer-events:none;">固定分组</span>' : `<span class="del-group-btn" onclick="renameGroup('${escAttr(cardsActiveGroup)}')">重命名分组</span>
+      ${isFixedCardGroup(cardsActiveGroup) ? '<span class="del-group-btn" style="opacity:.55;pointer-events:none;">固定分组</span>' : `<span class="del-group-btn" onclick="renameGroup('${escAttr(cardsActiveGroup)}')">重命名分组</span>
       <span class="del-group-btn" onclick="deleteGroup('${escAttr(cardsActiveGroup)}')">删除分组</span>`}
     </div>`;
   }
@@ -4012,7 +3981,7 @@ async function dedupCardsInGroup(){
   let removed = 0;
   Object.keys(groups).forEach(name=>{
     const arr = groups[name] || [];
-    if(name===CARDS_MOOD_GROUP){ next[name] = arr.slice(); return; }
+    if(isFixedCardGroup(name)){ next[name] = arr.slice(); return; }
     const kept = [];
     arr.forEach(c=>{
       const key = String(c).trim();
@@ -4034,13 +4003,13 @@ function escAttr(s){
 }
 function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function deleteGroup(g){
-  if(g===CARDS_MOOD_GROUP){ alert('「'+CARDS_MOOD_GROUP+'」是固定分组，不能删除'); return; }
+  if(isFixedCardGroup(g)){ alert('「'+g+'」是固定分组，不能删除'); return; }
   const n = (cardsData.groups[g]||[]).length;
   if(!confirm('确定删除分组「'+g+'」和里面的 '+n+' 张字卡吗？删除后无法恢复。')) return;
   delete cardsData.groups[g]; await sSet('cards-data', cardsData); renderCardsView();
 }
 async function renameGroup(oldName){
-  if(oldName===CARDS_MOOD_GROUP){ alert('「'+CARDS_MOOD_GROUP+'」是固定分组，不能重命名'); return; }
+  if(isFixedCardGroup(oldName)){ alert('「'+oldName+'」是固定分组，不能重命名'); return; }
   if(!cardsData.groups || !cardsData.groups[oldName]) return;
   openOverlay(`
     <div class="drawer-head"><h3>修改分组名称</h3><span class="close-x" onclick="closeOverlay()">✕</span></div>
@@ -4783,7 +4752,7 @@ function getRandomCardText(){
   const groups = cardsData.groups||{};
   const groupNames = Object.keys(groups);
   let pool = [];
-  groupNames.forEach(g=> (groups[g]||[]).forEach(card=>{ if(!isGestureCard(card)) pool.push({group:g, card}); })); // 旧的动作卡不参与抽选
+  groupNames.filter(g=>g!==CARDS_LOC_GROUP).forEach(g=> (groups[g]||[]).forEach(card=>{ if(!isGestureCard(card)) pool.push({group:g, card}); })); // 旧的动作卡不参与抽选
   if(pool.length===0) return null;
   const idx = Math.floor(Math.random()*pool.length);
   return pool[idx].card;
@@ -4821,7 +4790,7 @@ function displayCardText(text){
 function getTextCardPool(){
   const groups = cardsData.groups||{};
   let pool = [];
-  Object.keys(groups).forEach(g=> (groups[g]||[]).forEach(card=>{
+  Object.keys(groups).filter(g=>g!==CARDS_LOC_GROUP).forEach(g=> (groups[g]||[]).forEach(card=>{
     if(!isGestureCard(card)) pool.push(card);
   }));
   return pool;
@@ -5676,16 +5645,6 @@ function openChatSettings(){
     <label class="field">自由拼句概率（开启后生效）</label>
     <div style="display:flex;align-items:center;gap:8px;"><input type="number" min="0" max="100" step="1" value="${(spliceCardSettings&&spliceCardSettings.freeProb!=null)?spliceCardSettings.freeProb:30}" id="csSpliceFreeProb" style="width:100%;"><span style="font-size:12px;color:var(--ink-soft);white-space:nowrap;">%</span></div>
     <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">两条互不依赖：可只开其中一个。自由拼句＝任意取片段/删字后拼「甲（乙）」；拼字卡＝多张换行拼接。</div>
-    <div class="box-title" style="margin-top:14px;">摸鱼记录</div>
-    <div class="switch-row">
-      <span>主动向我汇报工作</span>
-      <div class="switch ${moyuState.enabled?'on':''}" id="csMoyuEnabled" onclick="this.classList.toggle('on')"><div class="dot"></div></div>
-    </div>
-    <div class="switch-row">
-      <span>是否显示具体信息</span>
-      <div class="switch ${moyuState.showDetails!==false?'on':''}" id="csMoyuDetails" onclick="this.classList.toggle('on')"><div class="dot"></div></div>
-    </div>
-    <div class="btn-row" style="margin-top:8px;"><div class="btn outline" onclick="closeOverlay(); openMoyuManagePanel();">🐟 管理摸鱼字卡</div></div>
     <div class="box-title" style="margin-top:14px;">聊天背景</div>
     <div class="btn-row">
       <div class="btn outline" onclick="document.getElementById('chatBgFileInput').click()">🖼 更换背景图</div>
@@ -6077,17 +6036,7 @@ async function saveChatSettings(){
     spliceCardSettings = { min:smin, max:smax, freeEnabled, freeProb:fp };
     await sSet('splice-card-settings', spliceCardSettings);
   }
-  const wasEnabled = moyuState.enabled;
-  moyuState.enabled = document.getElementById('csMoyuEnabled').classList.contains('on');
-  moyuState.showDetails = document.getElementById('csMoyuDetails').classList.contains('on');
-  if(moyuState.enabled){
-    if(!wasEnabled || !moyuState.nextAt) scheduleNextMoyu();
-    if(!moyuState.currentSession) await startMoyuSession();
-  } else {
-    moyuState.nextAt = null;
-  }
-  await sSet('moyu-state', moyuState);
-  renderChat(); renderHomeProfile(); renderMoyuHome();
+  renderChat(); renderHomeProfile();
   closeOverlay();
 }
 function onChatBgFile(e){
@@ -7650,7 +7599,7 @@ async function clearAppCache(){
 }
 async function resetAll(){
   if(!confirm('确定要清空全部数据吗？这个操作无法撤销。')) return;
-  const keys = ['profile','chat-settings','chat-messages','cards-data','ledger-entries','period-entries','diary-entries','theme-settings','moments-posts','letters','inbox-letters','call-logs','proactive-state','chat-unread','letter-unread','inbox-letter-unread','moments-unread','life-photos','status-pool','today-status','today-status-history','custom-bubble-css','rec-store-migrated-v2','moyu-state','proactive-msg-settings','moment-interact-settings','proactive-letter-settings','splice-cards-enabled','splice-card-settings','pet-data','status-card','companion-favorites','moment-events','todo-remind','companion-habits','companion-annivs','bg-settings','companion-room-bg','vinyl-settings','call-session','together-state'];
+  const keys = ['profile','chat-settings','chat-messages','cards-data','ledger-entries','period-entries','diary-entries','theme-settings','moments-posts','letters','inbox-letters','call-logs','proactive-state','chat-unread','letter-unread','inbox-letter-unread','moments-unread','life-photos','status-pool','today-status','today-status-history','custom-bubble-css','rec-store-migrated-v2','proactive-msg-settings','moment-interact-settings','proactive-letter-settings','splice-cards-enabled','splice-card-settings','pet-data','status-card','companion-favorites','moment-events','todo-remind','companion-habits','companion-annivs','bg-settings','companion-room-bg','vinyl-settings','call-session','together-state'];
   // 云端存储（如果有）
   for(const k of keys){
     try{ if(hasCloudStorage()) await window.storage.delete(k, false); }catch(e){}
@@ -7688,7 +7637,7 @@ async function exportBackup(){
   const data = {
     profile, chatSettings, chatMessages: fullChat, cardsData, ledgerEntries, periodEntries,
     diaryEntries, momentsPosts: fullMoments, letters, inboxLetters, callLogs, themeSettings, proactiveState,
-    lifePhotos: fullPhotos, statusPool, todayStatus, todayStatusHistory, customBubbleCSS, moyuState, proactiveMsgSettings, proactiveLetterSettings, momentInteractSettings, spliceCardsEnabled, spliceCardSettings, petData, statusCardData, choiceGame: (typeof choiceGame!=='undefined' ? choiceGame : null),
+    lifePhotos: fullPhotos, statusPool, todayStatus, todayStatusHistory, customBubbleCSS, proactiveMsgSettings, proactiveLetterSettings, momentInteractSettings, spliceCardsEnabled, spliceCardSettings, petData, statusCardData, choiceGame: (typeof choiceGame!=='undefined' ? choiceGame : null),
     todoRemind, companionHabits, companionAnnivs, companionFavorites, ebookLibrary: (typeof ebookLibrary!=='undefined'?ebookLibrary:[]), bgSettings: bgForExport, companionRoomBg: compRoomBg, vinylSettings: vinylForExport, momentEvents,
     exportedAt: Date.now()
   };
@@ -7730,7 +7679,6 @@ function onImportBackupFile(e){
     todayStatus = data.todayStatus || null;
     todayStatusHistory = data.todayStatusHistory || [];
     customBubbleCSS = data.customBubbleCSS || '';
-    moyuState = data.moyuState || moyuState;
     proactiveMsgSettings = data.proactiveMsgSettings || proactiveMsgSettings;
     momentInteractSettings = data.momentInteractSettings || momentInteractSettings;
     if(typeof data.spliceCardsEnabled === 'boolean') spliceCardsEnabled = data.spliceCardsEnabled;
@@ -7752,7 +7700,6 @@ function onImportBackupFile(e){
     await sSet('today-status', todayStatus);
     await sSet('today-status-history', todayStatusHistory);
     await sSet('custom-bubble-css', customBubbleCSS);
-            await sSet('moyu-state', moyuState);
     await sSet('proactive-msg-settings', proactiveMsgSettings);
     await sSet('moment-interact-settings', momentInteractSettings);
     if(data.proactiveLetterSettings && typeof data.proactiveLetterSettings==='object'){ proactiveLetterSettings = data.proactiveLetterSettings; }
@@ -7796,8 +7743,6 @@ function onImportBackupFile(e){
     renderCallLog(); renderLifePhotos(); renderTodayStatusHome();
     resumeLetterTimers();
     resumeInboxLetterReplyTimers();
-    resumeMoyuSchedule();
-    renderMoyuHome();
     applyBgSettingsUI();
     ensureProactiveSchedule();
     armAllProactiveTimers();
@@ -8048,513 +7993,6 @@ function applyCustomBubbleCSSToPage(){
     document.head.appendChild(styleEl);
   }
   styleEl.textContent = customBubbleCSS || '';
-}
-
-/* ============================================================
-   摸鱼小记：活动字卡 + 随机时间线（当前班次 + 历史）
-   ============================================================ */
-function moyuLatest(){
-  const today = localDateStr();
-  const isToday = (r)=> !!r && r.time != null && localDateStr(new Date(r.time)) === today;
-  const sess = moyuState.currentSession;
-  const hist = Array.isArray(moyuState.history) ? moyuState.history : [];
-  const offTime = (x)=>{
-    if(!x || typeof x.startTime !== 'number' || typeof x.workMs !== 'number') return null;
-    if((Date.now() - x.startTime) < x.workMs) return null;
-    const d = new Date(x.startTime + x.workMs);
-    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-  };
-  let off = null;
-  if(sess){
-    off = offTime(sess);
-  } else if(hist[0]){
-    const o = offTime(hist[0]);
-    if(o && localDateStr(new Date(hist[0].startTime + hist[0].workMs)) === today) off = o;
-  }
-  if(off) return { text:'已下班 · ' + off, muted:false, loc:'' };
-  let latest = null, owner = null;
-  const ongoing = !!sess && typeof sess.startTime === 'number' && typeof sess.workMs === 'number'
-    && (Date.now() - sess.startTime) < sess.workMs;
-  if(ongoing && Array.isArray(sess.records) && sess.records.length){
-    latest = sess.records[sess.records.length - 1];
-    owner = sess;
-  }
-  const scan = (x)=>{
-    if(latest || !x || !Array.isArray(x.records)) return;
-    for(let i=x.records.length-1;i>=0;i--){
-      if(isToday(x.records[i])){ latest = x.records[i]; owner = x; return; }
-    }
-  };
-  scan(sess);
-  hist.forEach(scan);
-  if(latest && latest.text) return { text:latest.text, muted:false, loc:(owner && owner.location) || '' };
-  return { text:'今日无排班', muted:true, loc:'' };
-}
-function moyuLatestLine(){
-  const r = moyuLatest();
-  return r.loc ? r.loc + ' · ' + r.text : r.text;
-}
-function renderMoyuHome(){
-  const r = moyuLatest();
-  const el = document.getElementById('moyuLatestText');
-  if(el){
-    el.textContent = r.text;
-    el.style.color = r.muted ? 'var(--ink-soft)' : '';
-  }
-  const sc = document.getElementById('scMoyuText');
-  if(sc) sc.textContent = r.loc ? r.loc + ' · ' + r.text : r.text;
-}
-function pickMoyuActivity(){
-  const acts = moyuState.activities || [];
-  if(!acts.length) return null;
-  return acts[Math.floor(Math.random()*acts.length)];
-}
-function pickMoyuLocation(){
-  const locs = moyuState.locations || [];
-  if(!locs.length) return '';
-  return locs[Math.floor(Math.random()*locs.length)];
-}
-function formatDurationShort(ms){
-  const h = Math.floor(ms/3600000);
-  const m = Math.floor((ms%3600000)/60000);
-  if(h<=0) return m + '分钟';
-  if(m<=0) return h + 'h';
-  return h + 'h' + m + 'm';
-}
-function formatRemain(ms){
-  if(ms <= 0) return '已下班';
-  const h = Math.floor(ms/3600000);
-  const m = Math.floor((ms%3600000)/60000);
-  if(h>0) return '剩余工作时间 ' + h + '小时' + m + '分钟';
-  return '剩余工作时间 ' + m + '分钟';
-}
-const MOYU_HISTORY_MAX = 3;
-function archiveMoyuSession(sess){
-  if(!Array.isArray(moyuState.history)) moyuState.history = [];
-  moyuState.history.unshift(sess);
-  if(moyuState.history.length > MOYU_HISTORY_MAX) moyuState.history = moyuState.history.slice(0, MOYU_HISTORY_MAX);
-}
-function scheduleNextMoyu(){
-  let interval = (10 + Math.floor(Math.random()*66))*60*1000;
-  // 照抄 ZY3：不超过本班下班时间
-  const sess = moyuState.currentSession;
-  if(sess && typeof sess.startTime === 'number' && typeof sess.workMs === 'number'){
-    const timeUntilEnd = (sess.startTime + sess.workMs) - Date.now();
-    if(timeUntilEnd > 0) interval = Math.min(interval, timeUntilEnd);
-  }
-  moyuState.nextAt = Date.now() + interval;
-}
-function scheduleNextSession(){
-  moyuState.nextAt = Date.now() + Math.floor(Math.random()*8*60*60*1000);
-}
-async function startMoyuSession(){
-  if(!moyuState.enabled) return;
-  if(!(moyuState.activities||[]).length) return;
-  // 先把上一班归档
-  if(moyuState.currentSession){
-    archiveMoyuSession(moyuState.currentSession);
-  }
-  const workMs = Math.floor(Math.random()*8*60*60*1000);
-  moyuState.currentSession = {
-    id: uid(),
-    location: pickMoyuLocation(),
-    startTime: Date.now(),
-    workMs,
-    records: []
-  };
-  // 开班先记一条活动
-  const first = pickMoyuActivity();
-  if(first){
-    moyuState.currentSession.records.push({ id:uid(), text:first, time: Date.now() });
-  }
-  scheduleNextMoyu();
-  await sSet('moyu-state', moyuState);
-  renderMoyuHome();
-}
-async function generateMoyuRecord(){
-  if(!moyuState.enabled) return;
-  if(!(moyuState.activities||[]).length){
-    scheduleNextMoyu();
-    await sSet('moyu-state', moyuState);
-    return;
-  }
-  if(!moyuState.currentSession){
-    await startMoyuSession();
-    return;
-  }
-  const sess = moyuState.currentSession;
-  const elapsed = Date.now() - sess.startTime;
-  // 下班了：先归档本班，再随机等一段时间开新班
-  if(elapsed >= sess.workMs){
-    archiveMoyuSession(sess);
-    moyuState.currentSession = null;
-    scheduleNextSession();
-    await sSet('moyu-state', moyuState);
-    renderMoyuHome();
-    return;
-  }
-  const text = pickMoyuActivity();
-  if(text){
-    sess.records.push({ id:uid(), text, time: Date.now() });
-    if(sess.records.length > 40) sess.records = sess.records.slice(-40);
-  }
-  scheduleNextMoyu();
-  await sSet('moyu-state', moyuState);
-  renderMoyuHome();
-  if(document.getElementById('moyuNoteBody')) renderMoyuNotePanelBody();
-}
-function resumeMoyuSchedule(){
-  if(!moyuState.enabled) return;
-  const sess = moyuState.currentSession;
-  if(!sess){
-    // 照抄 ZY3：没有当前班次时，不立即开班；仅在首次（无 nextAt 且无历史）才立即开班。
-    const hasLib = (moyuState.activities||[]).length > 0;
-    const hasHistory = Array.isArray(moyuState.history) && moyuState.history.length > 0;
-    if(!moyuState.nextAt && !hasHistory){
-      if(hasLib) startMoyuSession();
-    } else if(!moyuState.nextAt){
-      scheduleNextSession(); sSet('moyu-state', moyuState);
-    }
-    return;
-  }
-  // 当前班次已下班：归档清空 + 排下一班
-  if(typeof sess.startTime === 'number' && typeof sess.workMs === 'number'
-     && (Date.now() - sess.startTime) >= sess.workMs){
-    archiveMoyuSession(sess);
-    moyuState.currentSession = null;
-    scheduleNextSession();
-    sSet('moyu-state', moyuState);
-    return;
-  }
-  if(!moyuState.nextAt){ scheduleNextMoyu(); sSet('moyu-state', moyuState); }
-}
-async function checkMoyuTick(){
-  if(!moyuState.enabled) return;
-  if(moyuState.nextAt && Date.now() >= moyuState.nextAt){
-    await generateMoyuRecord();
-  } else if(!moyuState.nextAt){
-    scheduleNextMoyu();
-    await sSet('moyu-state', moyuState);
-  }
-}
-
-let _moyuBack = 'home';
-function openMoyuNotePanel(){
-  if(typeof closeStatusCard==='function') closeStatusCard();
-  _moyuBack = (currentView && currentView!=='moyu') ? currentView : 'home';
-  go('moyu');
-  switchMoyuNoteTab('today');
-}
-let _moyuTabNow = 'today';
-function switchMoyuNoteTab(tab){
-  _moyuTabNow = tab;
-  const curBtn = document.getElementById('moyuTabCurrent');
-  const hisBtn = document.getElementById('moyuTabHistory');
-  if(curBtn){ curBtn.className = 'btn' + (tab==='today'?'':' outline'); }
-  if(hisBtn){ hisBtn.className = 'btn' + (tab==='history'?'':' outline'); }
-  renderMoyuNotePanelBody(tab);
-}
-function renderSessionCard(sess, isCurrent, histIndex){
-  if(!sess) return '';
-  const show = moyuState.showDetails !== false;
-  const dateStr = new Date(sess.startTime).toLocaleDateString('zh-CN');
-  const remain = isCurrent ? (sess.workMs - (Date.now()-sess.startTime)) : 0;
-  const badge = formatDurationShort(sess.workMs);
-  const startStr = new Date(sess.startTime).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
-  let recordsHtml = '';
-  if(show){
-    const list = (sess.records||[]).slice().reverse();
-    if(!list.length){
-      recordsHtml = '<div class="empty-note" style="padding:12px 0;">这一班还没有活动记录</div>';
-    } else {
-      recordsHtml = list.map(r=>{
-        const t = new Date(r.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-        return `<div style="border:1px solid var(--rule);background:var(--glass-bg);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);padding:10px 12px;margin-top:8px;border-radius:2px;">
-          <div style="font-size:11px;color:var(--ink-soft);">🕐 ${t}</div>
-          <div style="margin-top:4px;font-size:13.5px;">${escapeHtml(r.text)}</div>
-        </div>`;
-      }).join('');
-    }
-  } else {
-    recordsHtml = `<div style="margin-top:10px;padding:12px;border:1px dashed var(--rule);color:var(--ink-soft);font-size:12.5px;text-align:center;">具体信息已隐藏</div>`;
-  }
-  return `<div class="box" style="margin-bottom:12px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-family:'Songti SC', STSong, SimSun, 'Noto Serif CJK SC', serif;font-weight:700;font-size:15px;">🐟 ${startStr} 开班</div>
-      <span class="stamp-tag" style="transform:none;">🕐 ${badge}</span>
-    </div>
-    <div style="font-size:11.5px;color:var(--ink-soft);margin-top:6px;">📅 ${dateStr}${sess.location ? ' · 📍 ' + escapeHtml(sess.location) : ''}</div>
-    ${isCurrent ? `<div style="margin-top:10px;padding:8px 10px;background:var(--blush);border:1px solid var(--rule);font-size:12.5px;text-align:center;">⏳ ${formatRemain(remain)}</div>` : ''}
-    ${recordsHtml}
-    ${isCurrent
-      ? `<div class="btn-row" style="margin-top:10px;"><div class="btn outline" onclick="deleteMoyuCurrent()">删除本班</div></div>`
-      : (typeof histIndex==='number' ? `<div class="btn-row" style="margin-top:10px;"><div class="btn outline" onclick="deleteMoyuHistoryItem(${histIndex})">删除这条</div></div>` : '')}
-  </div>`;
-}
-function renderMoyuNotePanelBody(tab){
-  const body = document.getElementById('moyuNoteBody');
-  if(!body) return;
-  if(tab===undefined) tab = 'today';
-  if(!moyuState.enabled){
-    body.innerHTML = `<div class="empty-note">摸鱼记录尚未开启<br><span style="font-size:11.5px;">请在「传讯 → 设置」里打开「主动向我汇报工作」</span></div>
-      <div class="btn-row" style="margin-top:12px;"><div class="btn" onclick="closeOverlay(); openChatSettings();">去传讯设置</div></div>`;
-    return;
-  }
-  const emptyCards = !(moyuState.activities||[]).length;
-  if(emptyCards){
-    body.innerHTML = `<div class="empty-note">还没有摸鱼活动字卡<br><span style="font-size:11.5px;">先去管理里添加，系统才会自动生成记录</span></div>
-      <div class="btn-row" style="margin-top:12px;"><div class="btn" onclick="closeOverlay(); openMoyuManagePanel();">去添加字卡</div></div>`;
-    return;
-  }
-  if(tab==='today'){
-    const todayStr = localDateStr();
-    // 进行中班次：即使 startTime 是昨天（跨 0 点），也算「今天」要显示
-    const isOngoingSess = (x)=> !!x && typeof x.startTime==='number' && typeof x.workMs==='number'
-      && (Date.now() - x.startTime) < x.workMs;
-    const isTodaySess = (x)=> !!x && (
-      isOngoingSess(x) ||
-      (typeof x.startTime==='number' && localDateStr(new Date(x.startTime))===todayStr) ||
-      (Array.isArray(x.records) && x.records.some(r=> r && r.time!=null && localDateStr(new Date(r.time))===todayStr)) ||
-      // 今天下班的历史班次也算今天
-      (typeof x.startTime==='number' && typeof x.workMs==='number' && localDateStr(new Date(x.startTime + x.workMs))===todayStr)
-    );
-    const cur = moyuState.currentSession;
-    const list = [];
-    // 当前进行中的班次始终放最前，不因跨日被过滤
-    if(cur && (isOngoingSess(cur) || isTodaySess(cur))) list.push(renderSessionCard(cur, true));
-    (moyuState.history||[]).forEach((x,hi)=>{ if(isTodaySess(x)) list.push(renderSessionCard(x, false, hi)); });
-    let foot = '';
-    if(cur) foot = `<div class="btn-row"><div class="btn outline" onclick="generateMoyuRecord()">立即摸一条</div></div>`;
-    else foot = `<div class="btn-row"><div class="btn outline" onclick="startMoyuSession().then(()=>renderMoyuNotePanelBody('today'))">开始一班</div></div>`;
-    body.innerHTML = (list.length ? list.join('') : '<div class="empty-note">今天还没有日程</div>') + foot;
-  } else {
-    const hist = moyuState.history || [];
-    if(!hist.length){
-      body.innerHTML = '<div class="empty-note">还没有历史班次</div>';
-    } else {
-      body.innerHTML = hist.map((s,hi)=>renderSessionCard(s, false, hi)).join('') +
-        `<div class="btn-row" style="margin-top:10px;"><div class="btn outline" onclick="clearMoyuHistory()">清空历史</div></div>`;
-    }
-  }
-}
-async function deleteMoyuCurrent(){
-  if(!moyuState.currentSession) return;
-  if(!confirm('确定删除当前这一班吗？')) return;
-  moyuState.currentSession = null;
-  moyuState.nextAt = null;
-  scheduleNextSession();
-  await sSet('moyu-state', moyuState);
-  renderMoyuHome();
-  renderMoyuNotePanelBody('today');
-}
-async function deleteMoyuHistoryItem(i){
-  if(!Array.isArray(moyuState.history)) return;
-  if(i<0 || i>=moyuState.history.length) return;
-  if(!confirm('确定删除这条历史记录吗？')) return;
-  moyuState.history.splice(i, 1);
-  await sSet('moyu-state', moyuState);
-  renderMoyuNotePanelBody(_moyuTabNow);
-}
-async function clearMoyuHistory(){
-  if(!confirm('确定清空全部历史摸鱼记录吗？')) return;
-  moyuState.history = [];
-  await sSet('moyu-state', moyuState);
-  renderMoyuNotePanelBody('history');
-}
-
-let _moyuManageTab = 'activities';
-function openMoyuManagePanel(){
-  _moyuManageTab = 'activities';
-  _moyuGroupFilter = '';
-  openOverlay(`
-    <div class="drawer-head"><h3>🐟 摸鱼管理</h3><span class="close-x" onclick="closeOverlay()">✕</span></div>
-    <div id="moyuManageBody"></div>
-  `);
-  renderMoyuManageBody();
-}
-let _moyuGroupFilter = '';
-function moyuCardKey(){ return _moyuManageTab === 'locations' ? 'locations' : 'activities'; }
-function setMoyuManageTab(t){
-  _moyuManageTab = t === 'locations' ? 'locations' : 'activities';
-  _moyuGroupFilter = '';
-  renderMoyuManageBody();
-}
-function moyuGroupStore(key){
-  if(!moyuState.cardGroups || typeof moyuState.cardGroups !== 'object') moyuState.cardGroups = {};
-  if(!moyuState.cardGroups[key] || typeof moyuState.cardGroups[key] !== 'object') moyuState.cardGroups[key] = { names:[], map:{} };
-  const g = moyuState.cardGroups[key];
-  if(!Array.isArray(g.names)) g.names = [];
-  if(!g.map || typeof g.map !== 'object') g.map = {};
-  return g;
-}
-function moyuAddCard(key, text){
-  if(!moyuState[key]) moyuState[key] = [];
-  if(moyuState[key].includes(text)) return;
-  moyuState[key].push(text);
-  if(_moyuGroupFilter && _moyuGroupFilter !== '__none'){
-    const g = moyuGroupStore(key);
-    if(g.names.includes(_moyuGroupFilter)) g.map[text] = _moyuGroupFilter;
-  }
-}
-function setMoyuGroupFilter(n){
-  const g = moyuGroupStore(moyuCardKey());
-  _moyuGroupFilter = n === -2 ? '' : (n === -1 ? '__none' : (g.names[n] || ''));
-  renderMoyuManageBody();
-}
-async function newMoyuGroup(){
-  const name = (prompt('新分组名称') || '').trim();
-  if(!name) return;
-  const g = moyuGroupStore(moyuCardKey());
-  if(!g.names.includes(name)) g.names.push(name);
-  _moyuGroupFilter = name;
-  await sSet('moyu-state', moyuState);
-  renderMoyuManageBody();
-}
-async function renameMoyuGroup(){
-  const key = moyuCardKey();
-  const g = moyuGroupStore(key);
-  const old = _moyuGroupFilter;
-  if(!old || old === '__none' || !g.names.includes(old)) return;
-  const name = (prompt('分组改名', old) || '').trim();
-  if(!name || name === old) return;
-  if(g.names.includes(name)){ alert('已有同名分组'); return; }
-  g.names[g.names.indexOf(old)] = name;
-  Object.keys(g.map).forEach(t=>{ if(g.map[t] === old) g.map[t] = name; });
-  _moyuGroupFilter = name;
-  await sSet('moyu-state', moyuState);
-  renderMoyuManageBody();
-}
-async function deleteMoyuGroup(){
-  const key = moyuCardKey();
-  const g = moyuGroupStore(key);
-  const old = _moyuGroupFilter;
-  if(!old || old === '__none' || !g.names.includes(old)) return;
-  if(!confirm('删除分组「' + old + '」？里面的字卡不会删除，会变成未分组。')) return;
-  g.names = g.names.filter(n=>n !== old);
-  Object.keys(g.map).forEach(t=>{ if(g.map[t] === old) delete g.map[t]; });
-  _moyuGroupFilter = '';
-  await sSet('moyu-state', moyuState);
-  renderMoyuManageBody();
-}
-async function moveMoyuItem(i){
-  const key = moyuCardKey();
-  const list = moyuState[key] || [];
-  const text = list[i];
-  if(text == null) return;
-  const g = moyuGroupStore(key);
-  const cur = g.map[text] || '';
-  const hint = g.names.length ? '\n现有分组：' + g.names.join('、') : '';
-  const ans = prompt('把这张字卡移到哪个分组？输入分组名，留空表示未分组。' + hint, cur);
-  if(ans === null) return;
-  const name = ans.trim();
-  if(name){
-    if(!g.names.includes(name)) g.names.push(name);
-    g.map[text] = name;
-  } else {
-    delete g.map[text];
-  }
-  await sSet('moyu-state', moyuState);
-  renderMoyuManageBody();
-}
-function renderMoyuManageBody(){
-  const body = document.getElementById('moyuManageBody');
-  if(!body) return;
-  const key = moyuCardKey();
-  const list = moyuState[key] || [];
-  const g = moyuGroupStore(key);
-  if(_moyuGroupFilter && _moyuGroupFilter !== '__none' && !g.names.includes(_moyuGroupFilter)) _moyuGroupFilter = '';
-  const isLoc = key === 'locations';
-  const label = isLoc ? '摸鱼地点' : '摸鱼活动';
-  const groupOf = (t)=> (g.map[t] && g.names.includes(g.map[t])) ? g.map[t] : '';
-  const shown = list.map((t,i)=>({t,i})).filter(o=>{
-    if(!_moyuGroupFilter) return true;
-    if(_moyuGroupFilter === '__none') return !groupOf(o.t);
-    return groupOf(o.t) === _moyuGroupFilter;
-  });
-  const noneCount = list.filter(t=>!groupOf(t)).length;
-  const chip = (txt, on, n)=>`<div class="btn${on?'':' outline'}" style="padding:6px 12px;font-size:12.5px;" onclick="setMoyuGroupFilter(${n})">${txt}</div>`;
-  const chips = chip('全部 ' + list.length, !_moyuGroupFilter, -2)
-    + chip('未分组 ' + noneCount, _moyuGroupFilter === '__none', -1)
-    + g.names.map((n,idx)=>chip(escapeHtml(n) + ' ' + list.filter(t=>groupOf(t)===n).length, _moyuGroupFilter === n, idx)).join('')
-    + `<div class="btn outline" style="padding:6px 12px;font-size:12.5px;" onclick="newMoyuGroup()">＋ 分组</div>`;
-  const inGroup = _moyuGroupFilter && _moyuGroupFilter !== '__none';
-  const tabs = `<div class="btn-row" style="margin-bottom:10px;"><div class="btn${isLoc?' outline':''}" onclick="setMoyuManageTab('activities')">活动字卡</div><div class="btn${isLoc?'':' outline'}" onclick="setMoyuManageTab('locations')">地点字卡</div></div>`;
-  body.innerHTML = tabs + `
-    <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;">当前「${label}」共 ${list.length} 条。点字卡可以移到别的分组。</div>
-    <div class="btn-row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px;">${chips}</div>
-    ${inGroup ? `<div class="btn-row" style="margin-bottom:8px;"><div class="btn outline" style="padding:6px 12px;font-size:12.5px;" onclick="renameMoyuGroup()">改名</div><div class="btn outline" style="padding:6px 12px;font-size:12.5px;" onclick="deleteMoyuGroup()">删除分组</div></div>` : ''}
-    <label class="field">批量添加（每行一条${inGroup ? '，会加入当前分组' : ''}）</label>
-    <textarea id="moyuBulkInput" placeholder="${isLoc ? '公司&#10;咖啡店&#10;图书馆' : '超市扫荡&#10;陪你&#10;边工作边想你'}" style="min-height:80px;"></textarea>
-    <div class="btn-row">
-      <div class="btn" onclick="addMoyuBulk()">添加</div>
-      <div class="btn outline" onclick="document.getElementById('moyuFileInput').click()">📁 导入文件</div>
-    </div>
-    <input type="file" id="moyuFileInput" accept=".txt,.json" class="hidden" onchange="onMoyuFile(event)">
-    <div style="margin-top:12px;">
-      ${shown.length ? shown.map(o=>`<span class="card-pill" onclick="moveMoyuItem(${o.i})">${(!_moyuGroupFilter && groupOf(o.t)) ? `<span style="opacity:.55;font-size:11px;margin-right:4px;">${escapeHtml(groupOf(o.t))}·</span>` : ''}${escapeHtml(o.t)}<span class="del" style="margin-left:6px;" onclick="event.stopPropagation();deleteMoyuItem(${o.i})">✕</span></span>`).join('') : '<div class="empty-note">这里还没有字卡</div>'}
-    </div>
-    <div class="btn-row" style="margin-top:14px;">
-      <input type="text" id="moyuSingleInput" placeholder="单条新增…" style="flex:1;">
-      <div class="btn outline" style="padding:8px 12px;" onclick="addMoyuSingle()">＋ 新增</div>
-    </div>
-  `;
-}
-async function addMoyuBulk(){
-  const raw = document.getElementById('moyuBulkInput');
-  if(!raw) return;
-  const lines = raw.value.split('\n').map(l=>l.trim()).filter(Boolean);
-  if(!lines.length) return;
-  const key = moyuCardKey();
-  if(!moyuState[key]) moyuState[key] = [];
-  lines.forEach(l=>moyuAddCard(key, l));
-  raw.value = '';
-  await sSet('moyu-state', moyuState);
-  renderMoyuManageBody();
-}
-async function addMoyuSingle(){
-  const inp = document.getElementById('moyuSingleInput');
-  if(!inp) return;
-  const val = inp.value.trim();
-  if(!val) return;
-  const key = moyuCardKey();
-  if(!moyuState[key]) moyuState[key] = [];
-  moyuAddCard(key, val);
-  inp.value = '';
-  await sSet('moyu-state', moyuState);
-  renderMoyuManageBody();
-}
-async function deleteMoyuItem(i){
-  const key = moyuCardKey();
-  if(!moyuState[key]) return;
-  const removed = moyuState[key].splice(i, 1)[0];
-  const gs = moyuGroupStore(key);
-  if(removed != null) delete gs.map[removed];
-  await sSet('moyu-state', moyuState);
-  renderMoyuManageBody();
-}
-function onMoyuFile(e){
-  const f = e.target.files[0]; if(!f) return;
-  const reader = new FileReader();
-  reader.onload = async ()=>{
-    let lines = [];
-    try{
-      const parsed = JSON.parse(reader.result);
-      if(Array.isArray(parsed)) lines = parsed.map(x=> typeof x==='string'?x:(x&&(x.text||x.content||''))).filter(Boolean);
-      else if(parsed && typeof parsed==='object'){
-        const arr = parsed.items || parsed.list || parsed.cards || parsed[moyuCardKey()] || [];
-        if(Array.isArray(arr)) lines = arr.map(x=> typeof x==='string'?x:(x&&(x.text||x.content||''))).filter(Boolean);
-      }
-    }catch(err){
-      lines = String(reader.result).split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-    }
-    if(!lines.length){ alert('没有识别到内容'); return; }
-    const key = moyuCardKey();
-    if(!moyuState[key]) moyuState[key] = [];
-    lines.forEach(l=>moyuAddCard(key, l));
-    await sSet('moyu-state', moyuState);
-    renderMoyuManageBody();
-  };
-  reader.readAsText(f, 'utf-8');
 }
 
 /* ============================================================
@@ -15220,10 +14658,68 @@ function scStatusLabel(){
     return (SC_STATES[st.kind] || SC_STATES.online).label;
   }catch(e){ return '在线'; }
 }
+function scPoolOf(name){
+  const g = cardsData && cardsData.groups && cardsData.groups[name];
+  if(!Array.isArray(g)) return [];
+  return g.map(x=>String(x).trim()).filter(x=>x && !isGestureCard(x));
+}
+function scPickOne(pool, prev){
+  if(!pool.length) return '';
+  const choices = pool.length>1 ? pool.filter(x=>x!==prev) : pool;
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+function scDrawState(){
+  const prev = statusCardData.mood || {};
+  statusCardData.mood = {
+    text: scPickOne(scPoolOf(CARDS_MOOD_GROUP), prev.text),
+    loc: scPickOne(scPoolOf(CARDS_LOC_GROUP), prev.loc),
+    nextAt: Date.now() + Math.random()*3*3600000
+  };
+}
+function scMoodValue(){
+  const m = statusCardData.mood;
+  const moodPool = scPoolOf(CARDS_MOOD_GROUP);
+  const locPool = scPoolOf(CARDS_LOC_GROUP);
+  const valid = m && Date.now() < m.nextAt
+    && (m.text ? moodPool.includes(m.text) : !moodPool.length)
+    && (m.loc ? locPool.includes(m.loc) : !locPool.length);
+  if(!valid){
+    scDrawState();
+    saveStatusCard();
+  }
+  return statusCardData.mood;
+}
+let _scAskTimer = null;
+function scAskPending(){
+  const a = statusCardData.ask;
+  return !!(a && typeof a.readyAt === 'number');
+}
+function scAskState(){
+  if(scAskPending()) return;
+  statusCardData.ask = { readyAt: Date.now() + (1 + Math.floor(Math.random()*59))*1000 };
+  saveStatusCard();
+  renderStatusCard();
+  scAskArm();
+}
+function scAskArm(){
+  clearTimeout(_scAskTimer);
+  const a = statusCardData.ask;
+  if(!a) return;
+  _scAskTimer = setTimeout(scAskResolve, Math.max(0, a.readyAt - Date.now()) + 50);
+}
+function scAskResolve(){
+  const a = statusCardData.ask;
+  if(!a || Date.now() < a.readyAt) return;
+  delete statusCardData.ask;
+  scDrawState();
+  saveStatusCard();
+  if(document.getElementById('scRoot')) renderStatusCard();
+}
 function scTier(v){ return SC_TIERS.find(t=>v >= t.min) || SC_TIERS[SC_TIERS.length-1]; }
 
 async function openStatusCard(){
   await loadStatusCard();
+  scAskResolve();
   closeStatusCard();
   const root = document.createElement('div');
   root.id = 'scRoot';
@@ -15231,6 +14727,7 @@ async function openStatusCard(){
   root.onclick = function(e){ if(e.target===root) closeStatusCard(); };
   document.body.appendChild(root);
   renderStatusCard();
+  scAskArm();
 }
 function closeStatusCard(){
   const r = document.getElementById('scRoot');
@@ -15247,6 +14744,17 @@ function renderStatusCard(){
   const av = (typeof profile!=='undefined' && profile.avatar && String(profile.avatar).startsWith('data:'))
     ? '<img src="'+profile.avatar+'" alt="">'
     : '<span>'+escapeHtml((typeof profile!=='undefined' && profile.avatar) || '🌙')+'</span>';
+  const sv = scMoodValue();
+  const pending = scAskPending();
+  let stateRows;
+  if(pending){
+    stateRows = '<div class="sc-state-row"><span>状态</span><b>思考中…</b></div><div class="sc-state-row"><span>地点</span><b>思考中…</b></div>';
+  } else if(!sv.text && !sv.loc){
+    stateRows = '<div class="sc-state-row"><b>字卡库里还没有「状态」和「地点」字卡</b></div>';
+  } else {
+    stateRows = '<div class="sc-state-row"><span>状态</span><b>'+escapeHtml(sv.text || '—')+'</b></div><div class="sc-state-row"><span>地点</span><b>'+escapeHtml(sv.loc || '—')+'</b></div>';
+  }
+  const stateHint = pending ? '他在想，最多 1 分钟' : '点「抽取」，问问他现在的状态和所在的地点';
   root.innerHTML = `
     <div class="sc-card">
       <div class="sc-x" onclick="closeStatusCard()">×</div>
@@ -15260,10 +14768,12 @@ function renderStatusCard(){
           <div class="sc-status-line"><b>● ${kd.label}</b></div>
         </div>
       </div>
-      <div class="sc-moyu" onclick="openMoyuNotePanel()">
-        <span class="sc-moyu-ico">🐟</span>
-        <span class="sc-moyu-copy"><small>MOYU · 摸鱼小记</small><strong id="scMoyuText">${escapeHtml(moyuLatestLine())}</strong></span>
-        <i>›</i>
+      <div class="sc-state">
+        ${stateRows}
+        <div class="sc-state-foot">
+          <div class="sc-state-hint">${stateHint}</div>
+          <button type="button" class="sc-state-btn" onclick="scAskState()" ${pending ? 'disabled' : ''}>${pending ? '思考中…' : '抽取'}</button>
+        </div>
       </div>
       <div class="sc-conn">
         <div class="sc-conn-l">连接强度 · LINK STRENGTH</div>
@@ -15325,7 +14835,7 @@ function myMoodBlockHtml(){
 sGet('ta-daily-mood', null).then(r=>{ taMoodRec = r; if(document.getElementById('scRoot')) renderStatusCard(); }).catch(()=>{});
 loadStatusCard();
 setInterval(()=>{ try{ const label=scStatusLabel(); const el=document.getElementById('chatCStat'); if(el && currentView==='chat') el.textContent=label; }catch(e){} }, 30000);
-setInterval(()=>{ try{ cookResolvePending(); taMoodTick(); }catch(e){} }, 30000);
+setInterval(()=>{ try{ cookResolvePending(); taMoodTick(); scAskResolve(); }catch(e){} }, 30000);
 
 
 </script>
